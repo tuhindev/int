@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCPP1-32-102 Trainer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--acc:#3b6ef5;--ok:#1f9d55;--bad:#d64545;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d26;--ink:#e6e9ef;--muted:#9aa4b2;--line:#2a3240;--acc:#6b8cff;--ok:#34c17b;--bad:#ff6b6b;--code:#0a0e14}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700}
+.overall{flex:1;min-width:260px;max-width:560px;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.tab,.ghost{padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{padding:8px 14px;border:0;background:var(--acc);color:#fff;border-radius:8px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
+nav input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
+.sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
+.obj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border:1px solid transparent;background:none;color:var(--ink);border-radius:8px;font-size:14px}
+.obj:hover{background:var(--card);border-color:var(--line)}
+.obj.on{background:var(--card);border-color:var(--acc)}
+.obj small{color:var(--muted);white-space:nowrap}
+.obj.full small{color:var(--ok)}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-height:70vh;min-width:0}
+.crumb,.muted,.qprog{color:var(--muted);font-size:13px}
+h2{margin:4px 0 12px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h4{margin:16px 0 6px}
+.checks{list-style:none;padding:0;margin:0}
+.checks label{display:flex;gap:8px;padding:3px 0;cursor:pointer}
+.checks input{margin-top:5px}
+.notes{padding-left:20px}
+.notes li{margin:6px 0}
+pre{background:var(--code);color:#e6edf3;padding:14px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.qtext{white-space:pre-wrap;font-weight:500;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.12)}
+.expl{margin-top:10px;padding:10px;border-left:3px solid var(--acc);background:rgba(59,110,245,.08);border-radius:6px;white-space:pre-wrap}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:220px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;margin-left:8px;background:rgba(31,157,85,.15);color:var(--ok)}
+.row2{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+textarea.out{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.res{margin-top:10px}
+.res pre{margin-top:6px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PCPP1-32-102 Trainer</div>
+  <div class="overall"><div id="overallText"></div><div class="bar"><div id="overallBar"></div></div></div>
+  <div class="tabs"><button id="tabLearn" class="tab active">Learn</button><button id="tabQuiz" class="tab">Practice quiz</button><button id="tabCode" class="tab">Coding lab</button><button id="tabReset" class="ghost">Reset</button></div>
+</header>
+<div class="layout">
+  <nav><input id="search" type="search" placeholder="Search objectives"><div id="nav"></div></nav>
+  <main>
+    <section id="learnView"></section>
+    <section id="quizView" hidden><div id="qSetup"></div><div id="qRun"></div></section>
+    <section id="codeView" hidden></section>
+  </main>
+</div>
+<script>
+const SECTIONS=[
+{n:1,title:`Advanced Object-Oriented Programming and Core Syntax`,weight:15},
+{n:2,title:`Abstract Classes, Metaclasses, and Exception Groups`,weight:12},
+{n:3,title:`Data Modeling, Object Mechanics, and Type Systems`,weight:19},
+{n:4,title:`Advanced Text Processing, String Formatting, and Security`,weight:12},
+{n:5,title:`Code Development and Maintenance: Conventions, Best Practices, and Standardization`,weight:15},
+{n:6,title:`Communication with Services and Logging`,weight:15},
+{n:7,title:`Collaborative Engineering and AI-Assisted Development`,weight:12}
+];
+const OBJ=[
+{id:"1.1",s:1,t:`Perform Python Core Syntax Operations with Special Methods`,
+items:`Explain the purpose of special methods and how they link to built-in operations|Identify special methods for comparison, numbers, initialization, repr, attribute access and containers|Explain __eq__, __abs__, __init__, __str__, __instancecheck__, __getattr__ and __getitem__|Analyze how Python calls special methods for operators, expressions and built-ins|Implement special methods to customize object behavior|Extend class implementations to support more language-level operations`,
+notes:[
+`Operators and built-ins call dunder methods behind the scenes. a + b calls a.__add__(b). len(x) calls x.__len__().`,
+`__getattr__ runs only after normal lookup fails. __getattribute__ runs on every attribute access.`,
+`Defining __eq__ without __hash__ sets __hash__ to None, so the instances become unhashable.`,
+`A good __eq__ returns NotImplemented for foreign types instead of crashing on other.x.`,
+`__instancecheck__ is defined on the metaclass. isinstance() calls it.`],
+code:`class Vec:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __eq__(self, other):
+        return (self.x, self.y) == (other.x, other.y)
+    def __abs__(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+    def __str__(self):
+        return f"Vec({self.x}, {self.y})"
+    def __getitem__(self, i):
+        return (self.x, self.y)[i]
+
+v = Vec(3, 4)
+print(abs(v), str(v), v[0], v == Vec(3, 4))   # 5.0 Vec(3, 4) 3 True`,
+qs:[
+{q:`What does abs(Vec(3, 4)) return, using the __abs__ shown above?`,o:[`4`,`5.0`,`7`,`TypeError`],a:1,x:`abs() calls __abs__. (3**2 + 4**2) ** 0.5 = 5.0, which is a float.`},
+{q:`A class defines __eq__ but not __hash__. What happens to hash(obj)?`,o:[`It uses id-based hashing`,`It raises TypeError because __hash__ is None`,`It returns 0`,`It computes the hash from __eq__`],a:1,x:`Python sets __hash__ to None when a class defines __eq__ without __hash__. So the instances cannot go into sets or be used as dict keys.`}
+]},
+{id:"1.2",s:1,t:`Design and Apply Function and Class Decorators`,
+items:`Explain the purpose and behavior of function and class decorators|Distinguish decorating a function with a function from decorating with a class|Construct decorators using wrappers and callable objects|Implement parameterized decorators and decorator factories|Preserve wrapped-function metadata with functools.wraps|Analyze decorator stacking and the order of application|Explain decorator syntax as the equivalent explicit transformation|Implement callable decorator classes using __init__ and __call__|Trace the execution of decorated functions`,
+notes:[
+`@d placed above def f means f = d(f). The @ syntax is only a shorter way to write this.`,
+`Stacked decorators are applied bottom-up. @a then @b above def f means f = a(b(f)). When called, the outer wrapper runs first.`,
+`A decorator factory takes arguments and returns the real decorator. @retry(3) means deco = retry(3), then f = deco(f).`,
+`Without functools.wraps, the wrapper hides __name__, __doc__ and the signature. wraps copies them and sets __wrapped__.`,
+`A class can be a decorator. __init__ receives the function and __call__ makes the instance callable.`],
+code:`import functools
+
+def retry(times):                      # decorator factory
+    def deco(fn):
+        @functools.wraps(fn)          # keeps fn.__name__ and fn.__doc__
+        def wrapper(*args, **kwargs):
+            for _ in range(times):
+                try:
+                    return fn(*args, **kwargs)
+                except ValueError:
+                    pass
+            raise ValueError("all attempts failed")
+        return wrapper
+    return deco
+
+@retry(3)
+def parse(s):
+    "Parse a number."
+    return int(s)
+
+print(parse.__name__, parse.__doc__)   # parse Parse a number.`,
+qs:[
+{q:`Given:
+@a
+@b
+def f(): ...
+
+Which decorator is applied first?`,o:[`a`,`b`,`Both at the same time`,`It depends on the function body`],a:1,x:`Decorators are applied bottom-up. This equals f = a(b(f)), so b wraps f first.`},
+{q:`What is the main job of functools.wraps?`,o:[`It makes the wrapper run faster`,`It copies the wrapped function's metadata, such as __name__ and __doc__, onto the wrapper`,`It caches the results of the function`,`It turns a function into a class`],a:1,x:`wraps copies metadata from the original function to the wrapper. Without it, the wrapper's name and doc are lost.`}
+]},
+{id:"1.3",s:1,t:`Design and Use Class Methods and Static Methods`,
+items:`Explain why Python provides instance, class and static methods|Distinguish the responsibilities and access patterns of each method type|Define and invoke class methods with @classmethod|Define and invoke static methods with @staticmethod|Explain the role of the cls parameter|Use class methods to access or modify class-level state and to build alternative constructors`,
+notes:[
+`Instance methods receive self. Class methods receive cls, the class itself. Static methods receive neither.`,
+`Class methods are common for alternative constructors. Subclasses get the right type, because cls is the class that was called.`,
+`A staticmethod is a plain function stored in the class namespace. It cannot read or change class state.`],
+code:`class Date:
+    def __init__(self, y, m, d):
+        self.y, self.m, self.d = y, m, d
+
+    @classmethod
+    def from_string(cls, text):          # alternative constructor
+        y, m, d = map(int, text.split("-"))
+        return cls(y, m, d)
+
+    @staticmethod
+    def is_leap(year):                   # no self, no cls
+        return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+d = Date.from_string("2026-12-01")
+print(d.y, Date.is_leap(2000))           # 2026 True`,
+qs:[
+{q:`Which decorator gives a method access to the class itself through its first argument?`,o:[`@staticmethod`,`@classmethod`,`@property`,`@abstractmethod`],a:1,x:`@classmethod passes the class as cls. @staticmethod passes nothing.`},
+{q:`class A:
+    count = 0
+    @classmethod
+    def inc(cls):
+        cls.count += 1
+
+A.inc(); A.inc()
+print(A.count)
+
+What is printed?`,o:[`0`,`1`,`2`,`TypeError`],a:2,x:`cls is A. Each call adds 1 to the class attribute, so count becomes 2.`}
+]},
+{id:"1.4",s:1,t:`Implement Properties and Descriptors for Attribute Management`,
+items:`Explain the descriptor protocol and the roles of __get__, __set__ and __delete__|Describe how descriptors affect attribute get, set and delete|Distinguish data descriptors from non-data descriptors|Analyze attribute lookup precedence across descriptors, instance namespace and class attributes|Implement reusable descriptor classes|Use __set_name__() to learn the attribute name from the owner class|Diagnose surprises caused by __dict__, data descriptors and non-data descriptors`,
+notes:[
+`A data descriptor defines __set__ or __delete__. A non-data descriptor defines only __get__.`,
+`Lookup order: data descriptor on the type, then the instance __dict__, then a non-data descriptor or plain class attribute.`,
+`__set_name__(self, owner, name) runs when the class is created, so the descriptor knows its attribute name.`,
+`A non-data descriptor loses to the instance __dict__. Only data descriptors win over it.`],
+code:`class Positive:
+    def __set_name__(self, owner, name):
+        self.name = "_" + name               # private storage name
+
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return self
+        return obj.__dict__.get(self.name, 0)
+
+    def __set__(self, obj, value):
+        if value < 0:
+            raise ValueError(self.name[1:] + " must be >= 0")
+        obj.__dict__[self.name] = value
+
+class Item:
+    qty = Positive()
+
+i = Item()
+i.qty = 5
+print(i.qty, i.__dict__)                     # 5 {'_qty': 5}`,
+qs:[
+{q:`Which pair of rules is correct?`,o:[`Data descriptors define __get__ only; non-data descriptors define __set__`,`Data descriptors define __set__ or __delete__; non-data descriptors define only __get__`,`Both kinds must define __set__`,`Non-data descriptors cannot be stored in a class`],a:1,x:`The presence of __set__ or __delete__ makes a descriptor a data descriptor. Otherwise it is non-data.`},
+{q:`A class has a non-data descriptor named x. An instance has i.__dict__['x'] = 10. What does i.x return?`,o:[`The result of the descriptor's __get__`,`10`,`AttributeError`,`None`],a:1,x:`The instance __dict__ beats a non-data descriptor. Only a data descriptor takes priority over the instance dict.`}
+]},
+{id:"1.5",s:1,t:`Extend Built-in Python Classes Through Subclassing`,
+items:`Explain the purpose of subclassing built-in classes|Identify inherited properties, methods and behaviors of built-in collection and object types|Create subclasses that extend built-in classes|Override inherited methods while keeping the appropriate base-class behavior`,
+notes:[
+`Subclassing list or dict lets you add behavior. But some built-in methods do not call your overrides.`,
+`list.extend() does not call your overridden append(). Plan for this when you override one method and expect others to follow.`,
+`A dict subclass can define __missing__ to supply a value for d[key] when the key is absent. d.get() does not use it.`,
+`When you override a method, call super() unless you mean to replace the base behavior completely.`],
+code:`class Counter(dict):
+    def __missing__(self, key):
+        return 0                             # default instead of KeyError
+
+class LoudList(list):
+    def append(self, x):
+        super().append(x * 2)
+
+c = Counter()
+c["a"] += 1
+L = LoudList()
+L.append(1)
+L.extend([1])
+print(c, L)                                  # {'a': 1} [2, 1]`,
+qs:[
+{q:`class L(list):
+    def append(self, x):
+        super().append(x * 10)
+
+l = L()
+l.extend([1, 2])
+print(l)
+
+What is printed?`,o:[`[10, 20]`,`[1, 2]`,`[10, 2]`,`[]`],a:1,x:`list.extend() does not call the overridden append(), so the values are not multiplied.`},
+{q:`Which method does a dict subclass use when a key is missing in d[key]?`,o:[`get`,`__missing__`,`setdefault`,`__getitem__ only; there is no hook`],a:1,x:`dict.__getitem__ calls __missing__ when the key is absent, if your subclass defines it.`}
+]},
+{id:"2.1",s:2,t:`Define and Implement Abstract Classes and Methods`,
+items:`Explain the purpose of abstract classes and abstract methods|Define abstract classes and declare abstract methods|Implement concrete subclasses that satisfy abstract method requirements|Override abstract methods appropriately in derived classes|Construct inheritance hierarchies involving multiple abstract base classes|Explain how abstract classes support interface consistency and reusable design`,
+notes:[
+`Use ABC and @abstractmethod from the abc module. A class with unimplemented abstract methods cannot be created.`,
+`The error is a TypeError raised at instantiation time, not when the class is defined.`,
+`A subclass must implement every abstract method. If it does not, it stays abstract too.`,
+`ABCs give many classes one shared interface that Python enforces.`],
+code:`from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        ...
+
+class Square(Shape):
+    def __init__(self, s):
+        self.s = s
+    def area(self):
+        return self.s ** 2
+
+print(Square(3).area())   # 9
+Shape()                   # TypeError: Can't instantiate abstract class`,
+qs:[
+{q:`from abc import ABC, abstractmethod
+class B(ABC):
+    @abstractmethod
+    def run(self): ...
+class C(B):
+    pass
+C()
+
+What happens?`,o:[`It works fine`,`TypeError, because run is not implemented in C`,`It only prints a warning`,`RecursionError`],a:1,x:`C inherits the abstract method run without overriding it. Python blocks instantiation with TypeError.`},
+{q:`Which standard module provides ABC and abstractmethod?`,o:[`abc`,`typing`,`inspect`,`functools`],a:0,x:`The abc module provides ABC and abstractmethod.`}
+]},
+{id:"2.2",s:2,t:`Explain and Apply Metaprogramming Concepts`,
+items:`Explain the purpose of metaprogramming and identify use cases|Describe the relationship between classes, metaclasses and the built-in type class|Explain how type() can inspect or construct classes|Inspect __name__, __class__, __bases__ and __dict__|Analyze how metaclasses interact with class variables and class methods|Explain how metaprogramming can modify or control class behavior`,
+notes:[
+`Everything is an object. A class is an instance of its metaclass. The default metaclass is type.`,
+`type(name, bases, namespace) builds a class at runtime. type(obj) returns the class of an object.`,
+`A custom metaclass subclasses type and usually overrides __new__ or __init__ to change how classes are created.`,
+`Use metaclasses rarely. __init_subclass__ or a class decorator often does the same job with less risk.`],
+code:`Dyn = type("Dyn", (object,), {"x": 1})   # same as: class Dyn: x = 1
+print(Dyn.__name__, Dyn.__bases__, Dyn.x)  # Dyn (<class 'object'>,) 1
+print(type(Dyn), type(int))                # <class 'type'> <class 'type'>
+
+class Meta(type):
+    def __new__(mcls, name, bases, ns):
+        ns["hello"] = lambda self: "hi from " + name
+        return super().__new__(mcls, name, bases, ns)
+
+class Greeter(metaclass=Meta):
+    pass
+
+print(Greeter().hello())                   # hi from Greeter`,
+qs:[
+{q:`What is type(int)?`,o:[`<class 'int'>`,`<class 'object'>`,`<class 'type'>`,`<class 'metaclass'>`],a:2,x:`The class of int is type. type is the default metaclass for all classes.`},
+{q:`Which statement about metaclasses is correct?`,o:[`A metaclass is a subclass of the class it creates`,`A metaclass is the class of a class; it is usually a subclass of type`,`Metaclasses must be declared with the keyword meta`,`Only the built-in type can create classes`],a:1,x:`A metaclass creates and controls classes, the way a class creates and controls instances.`}
+]},
+{id:"2.3",s:2,t:`Analyze Advanced Exception Objects and Chaining`,
+items:`Explain how Python represents exceptions as objects|Inspect exception attributes to get information about the error|Distinguish implicit and explicit exception chaining|Analyze the roles of __context__ and __cause__|Inspect traceback information using __traceback__|Enrich exception information using add_note()|Explain how re-raising and exception suppression affect error reporting|Analyze raise ... from ... and raise ... from None|Diagnose exception handling that unintentionally masks the original failure`,
+notes:[
+`Exceptions are objects. Use except ValueError as e, then read e.args, e.__traceback__ and other attributes.`,
+`Implicit chaining: an exception raised inside an except block sets __context__ automatically.`,
+`Explicit chaining: raise X from Y sets __cause__ to Y. raise X from None sets __cause__ to None and hides the context.`,
+`add_note(text) (Python 3.11+) appends text to __notes__. The note appears in the traceback.`,
+`A bare raise re-raises the current exception unchanged. A broad except that swallows it hides the real failure.`],
+code:`def load(path):
+    try:
+        return int(open(path).read())
+    except OSError as e:
+        raise RuntimeError("config load failed") from e
+
+try:
+    load("missing.txt")
+except RuntimeError as err:
+    print(type(err.__cause__).__name__)      # FileNotFoundError
+    print(err.__context__ is err.__cause__)  # True`,
+qs:[
+{q:`Which attribute holds the implicitly chained exception, set when a new error is raised inside an except block?`,o:[`__cause__`,`__context__`,`__traceback__`,`__notes__`],a:1,x:`__context__ is set automatically. __cause__ is set only by raise ... from.`},
+{q:`What does raise ValueError("x") from None do?`,o:[`Raises a ValueError with no message`,`Sets __cause__ to None and hides the displayed context`,`Re-raises the last exception`,`Causes a SyntaxError`],a:1,x:`from None suppresses the automatic context in the traceback. The new exception is still a ValueError.`}
+]},
+{id:"2.4",s:2,t:`Analyze and Handle Exception Groups`,
+items:`Explain the purpose of ExceptionGroup and how it represents several related exceptions|Describe how exception groups propagate through a program|Handle selected sub-exceptions with except*|Analyze partial matches and how unhandled sub-exceptions propagate|Trace exception handling in nested except* structures|Evaluate exception-group reporting in concurrent or multi-operation workflows|Compare exception groups with ordinary lists that collect exceptions|Explain how add_note() can improve diagnostics for grouped exceptions`,
+notes:[
+`ExceptionGroup(msg, [exc1, exc2]) bundles several exceptions into one object. It is available from Python 3.11.`,
+`except* ValueError matches every ValueError inside the group. The handler gets a new group with only the matched members.`,
+`Unmatched parts are re-raised as a new group. If nothing matches, the whole group continues to propagate.`,
+`Do not mix except and except* in the same try statement. It is a SyntaxError.`,
+`Use add_note() on each sub-exception to add context for whoever reads the traceback.`],
+code:`def task_a(): raise ValueError("bad value")
+def task_b(): raise TypeError("bad type")
+
+errors = []
+for fn in (task_a, task_b):
+    try:
+        fn()
+    except Exception as e:
+        errors.append(e)
+
+try:
+    raise ExceptionGroup("batch failed", errors)
+except* ValueError as eg:
+    print("handled:", [str(e) for e in eg.exceptions])
+# prints: handled: ['bad value']
+# the TypeError is not handled here, so it propagates as a new group`,
+qs:[
+{q:`try:
+    raise ExceptionGroup("g", [ValueError("a"), TypeError("b")])
+except* ValueError:
+    print("V")
+
+What is printed, and what propagates?`,o:[`Prints V; the TypeError continues as a new ExceptionGroup`,`Prints V and the TypeError is silently dropped`,`Prints nothing and raises ValueError`,`Prints V and the TypeError becomes a ValueError`],a:0,x:`except* consumes only the matched sub-exceptions. Unmatched ones keep propagating as a group.`},
+{q:`Can except and except* be used together in one try statement?`,o:[`Yes, in any order`,`Yes, but except* must come last`,`No, it is a SyntaxError`,`Yes, but only if the except clause is bare`],a:2,x:`Mixing except and except* in one try statement is not allowed.`}
+]},
+{id:"3.1",s:3,t:`Apply Shallow and Deep Copying Operations`,
+items:`Distinguish object identity, value equality and references to objects|Explain the differences between shallow copying and deep copying|Use id() and the is operator to analyze identity|Explain how copying affects mutable and immutable objects|Use copy.copy() and copy.deepcopy()|Trace object relationships and mutations after shallow and deep copies`,
+notes:[
+`== compares values. is compares identity, which means the same object. id(x) returns the identity number.`,
+`A shallow copy makes a new outer container, but nested objects are shared.`,
+`A deep copy copies nested objects too. Use it when nested mutable data must stay independent.`,
+`copy.copy() of an immutable object such as a tuple of ints can return the same object. Sharing is safe there.`],
+code:String.raw`import copy
+a = [[1, 2], [3]]
+b = copy.copy(a)        # shallow
+c = copy.deepcopy(a)    # deep
+a[0].append(99)
+print(b[0] is a[0], c[0] is a[0])   # True False
+print(b)                            # [[1, 2, 99], [3]]
+print(c)                            # [[1, 2], [3]]`,
+qs:[
+{q:`x = [1]
+y = copy.copy(x)
+y.append(2)
+print(x)
+
+What is printed?`,o:[`[1]`,`[1, 2]`,`[2]`,`Error`],a:0,x:`y is a new outer list, so appending to y does not change x. The output is [1].`},
+{q:`After a shallow copy of [[0]], which statement is true?`,o:[`The inner list is a new object`,`The inner list is the same object in both copies`,`id() of the inner lists differs`,`Both the outer and inner lists are fully independent`],a:1,x:`A shallow copy shares nested objects. Only the outer container is new.`}
+]},
+{id:"3.2",s:3,t:`Serialize and Deserialize Python Objects`,
+items:`Explain object persistence, serialization and deserialization|Identify appropriate uses and limits of Python object serialization|Use pickle to serialize and deserialize supported objects|Apply dumps() and loads() to byte streams|Explain how shelve stores serialized objects in a persistent dictionary-like structure|Create and access shelf objects using appropriate file-access modes|Analyze how serialization affects object data and application behavior`,
+notes:[
+`pickle turns Python objects into bytes (dumps) and back (loads). It only works with Python.`,
+`Never unpickle untrusted data. Unpickling can run arbitrary code.`,
+`shelve gives a dict-like file. Keys must be strings. Flags: r read-only, w read-write, c create if missing (default), n always start empty.`,
+`Some objects cannot be pickled, such as open files, lambdas and many locks.`],
+code:`import pickle, shelve
+
+data = {"name": "ts", "scores": [90, 85]}
+blob = pickle.dumps(data)            # bytes
+print(pickle.loads(blob) == data)    # True
+
+with shelve.open("store") as db:     # creates store.* files
+    db["user"] = data
+    db["count"] = 3
+with shelve.open("store", flag="r") as db:
+    print(db["user"]["scores"])      # [90, 85]`,
+qs:[
+{q:`Why must pickle.loads() never be used on data from an untrusted source?`,o:[`It is slow`,`It can execute arbitrary code during deserialization`,`It only works on text`,`It corrupts the file`],a:1,x:`Pickle data can contain instructions that run during loading. Treat pickle input as code.`},
+{q:`Which shelve file mode always creates a new, empty database, discarding existing data?`,o:[`r`,`w`,`c`,`n`],a:3,x:`n means new. It creates an empty database every time it opens. c is the default and only creates when missing.`}
+]},
+{id:"3.3",s:3,t:`Process Structured Data Using CSV, JSON, and XML`,
+items:`Select an appropriate data interchange format for the data and its use|Explain CSV structure, delimiters, and limits on data types and encoding|Read and write CSV data using csv.reader() and csv.writer()|Process CSV records using csv.DictReader() and csv.DictWriter()|Explain JSON syntax, supported data types and structure|Relate JSON structures to native Python types|Serialize and deserialize structured data using JSON|Explain XML structure: elements, attributes, namespaces and schema concepts|Parse XML documents and navigate their structure|Locate XML elements using find() and findall()|Construct and modify XML documents|Analyze the suitability of CSV, JSON and XML for different exchange needs`,
+notes:[
+`CSV is flat rows and columns. It has no types, so every value read from it is a string.`,
+`JSON maps to Python: object to dict, array to list, string to str, number to int or float, true/false to True/False, null to None.`,
+`XML is a tree of elements and attributes. ElementTree find() returns the first match or None. findall() returns a list.`,
+`Use json.dumps() and json.loads() for strings. Use json.dump() and json.load() for files.`],
+code:String.raw`import csv, json, io
+import xml.etree.ElementTree as ET
+
+rows = list(csv.DictReader(io.StringIO("name,age\nAna,30\nRaj,25")))
+print(rows[0]["name"], rows[0]["age"])       # Ana 30  (age is a str, not an int)
+
+print(json.dumps({"ok": True, "n": None}))   # {"ok": true, "n": null}
+
+root = ET.fromstring("<people><p id='1'>Ana</p><p id='2'>Raj</p></people>")
+print(root.find("p").text)                    # Ana
+print([p.get("id") for p in root.findall("p")])  # ['1', '2']`,
+qs:[
+{q:`Which value in JSON maps to Python None?`,o:[`The string "null"`,`null`,`0`,`""`],a:1,x:`The JSON null literal becomes Python None. The quoted string "null" stays a str.`},
+{q:`Which ElementTree method returns a list of all matching child elements?`,o:[`find()`,`findall()`,`get()`,`itertext()`],a:1,x:`find() returns only the first match (or None). findall() returns a list of all matches.`}
+]},
+{id:"3.4",s:3,t:`Apply Type Hints and Type Annotations`,
+items:`Explain the purpose of type hints and type annotations|Recognize the syntax for annotating variables, parameters and return values|Apply type annotations to improve readability and documentation|Explain why ordinary annotations are not enforced automatically at runtime|Describe how editors, static type checkers and tools use type information|Evaluate the benefits of annotations for maintenance and collaboration`,
+notes:[
+`Annotations are metadata. By default, Python does not check them while the code runs.`,
+`Static checkers such as mypy and pyright, or your IDE, check them before the code runs.`,
+`Syntax: name: type for variables and parameters, -> type for return values. Read them with obj.__annotations__ or typing.get_type_hints().`,
+`Modern generics: list[int] (3.9+) and str | None (3.10+).`],
+code:String.raw`def double(x: int) -> int:
+    return x * 2
+
+print(double("ab"))      # abab  - no error, annotations are not enforced
+print(double.__annotations__)
+# {'x': <class 'int'>, 'return': <class 'int'>}`,
+qs:[
+{q:`def f(x: int) -> int:
+    return x
+
+print(f("hi"))
+
+What happens at runtime?`,o:[`TypeError`,`Prints hi`,`SyntaxError`,`Prints None`],a:1,x:`Python does not enforce annotations at runtime. The function just returns its argument.`},
+{q:`Which tool checks annotations without running the code?`,o:[`The Python interpreter by default`,`mypy`,`dataclasses`,`functools.wraps`],a:1,x:`mypy is a static type checker. It reads annotations and reports mismatches before run time.`}
+]},
+{id:"3.5",s:3,t:`Implement Advanced Dataclasses and Initialization Logic`,
+items:`Explain how @dataclass can generate __init__, __repr__ and __eq__|Define and use dataclasses to represent structured application data|Apply keyword-only fields using kw_only=True|Configure dataclasses with slots=True and field-level metadata|Use __post_init__() for extra setup and derived attributes|Analyze interactions between slots=True and frozen=True|Explain memory layout and mutation effects of different dataclass options|Compare dataclasses with NamedTuple and Pydantic models|Evaluate data-modeling approaches for clarity, validation and performance`,
+notes:[
+`@dataclass generates __init__, __repr__ and __eq__ from the annotated fields.`,
+`kw_only=True forces keyword arguments (3.10+). slots=True builds __slots__, which saves memory and blocks new attributes (3.10+).`,
+`frozen=True blocks attribute assignment and makes instances hashable. Inside __post_init__, use object.__setattr__ to set derived fields.`,
+`eq=True without frozen=True sets __hash__ to None, so the instances are not hashable.`,
+`Mutable defaults such as [] are rejected. Use field(default_factory=list).`],
+code:String.raw`from dataclasses import dataclass, field
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Price:
+    amount: float
+    tax: float = 0.18
+    total: float = field(init=False)
+
+    def __post_init__(self):
+        object.__setattr__(self, "total", round(self.amount * (1 + self.tax), 2))
+
+p = Price(amount=100)
+print(p)     # Price(amount=100, tax=0.18, total=118.0)
+# p.amount = 5    -> FrozenInstanceError`,
+qs:[
+{q:`What does @dataclass(frozen=True) do?`,o:[`Makes all fields private`,`Blocks attribute assignment after creation and makes instances hashable`,`Saves the object to a file`,`Removes the generated __init__`],a:1,x:`frozen=True raises an error on attribute assignment. Frozen dataclasses with eq get a __hash__.`},
+{q:`Which field declaration avoids a shared mutable default list across instances?`,o:[`tags: list = []`,`tags: list = field(default_factory=list)`,`tags: list = set()`,`tags: list = ()`],a:1,x:`default_factory builds a new list for each instance. A literal [] default is rejected by dataclass at class creation.`}
+]},
+{id:"3.6",s:3,t:`Implement Context Managers and Manage Resource Lifecycles`,
+items:`Explain the context manager protocol and the roles of __enter__() and __exit__()|Describe how context managers coordinate resource acquisition and release|Explain exception-handling behavior inside context-managed blocks|Create class-based context managers using the protocol methods|Recognize the purpose of AbstractContextManager|Create generator-based context managers with contextlib.contextmanager|Analyze resource leaks and cleanup failures involving exceptions|Trace exception propagation and cleanup in generator-based context managers`,
+notes:[
+`with calls __enter__ on entry and __exit__(exc_type, exc, tb) on exit, even when an exception happens.`,
+`If __exit__ returns a true value, the exception is suppressed. Returning None or False lets it propagate.`,
+`@contextmanager turns a generator into a manager. Put the cleanup after yield, inside try/finally.`,
+`If the cleanup code raises its own error, that error can hide the original one. Keep cleanup code simple and safe.`],
+code:`from contextlib import contextmanager
+
+@contextmanager
+def opened(path):
+    f = open(path, "w")
+    print("open")
+    try:
+        yield f
+    finally:
+        f.close()
+        print("closed")
+
+with opened("demo.txt") as f:
+    f.write("hi")
+    raise RuntimeError("boom")     # 'closed' still prints, then the error propagates`,
+qs:[
+{q:`A class's __exit__ returns True. An exception is raised inside the with block. What happens?`,o:[`The exception is suppressed`,`The exception is re-raised`,`A TypeError is raised`,`__exit__ is skipped`],a:0,x:`A true return value from __exit__ tells Python the exception was handled, so it is suppressed.`},
+{q:`In a @contextmanager generator, where should cleanup go so that it runs even on error?`,o:[`Before yield`,`After yield, inside try/finally`,`In __del__`,`In a separate thread`],a:1,x:`Code in a finally block runs whether the with body succeeds or raises.`}
+]},
+{id:"4.1",s:4,t:`Analyze Immutable Data Types and Their Uses`,
+items:`Explain why immutable data types are useful|Describe the purpose and behavior of frozenset|Explain immutable dictionary-like structures such as frozendict|Distinguish immutable objects from mutable objects|Analyze the behavior and limits of frozen dataclasses|Compare frozen=True dataclasses with custom immutable classes`,
+notes:[
+`Immutable objects are safe to share, hash, and use as dict keys or set members.`,
+`frozenset is hashable, while set is not. Operations such as | and & return a new frozenset.`,
+`frozendict is NOT in the standard library. Use types.MappingProxyType for a read-only view, or a third-party package.`,
+`frozen=True blocks reassigning the attribute only. A list stored in a field can still change.`],
+code:String.raw`from types import MappingProxyType
+from dataclasses import dataclass
+
+fs = frozenset({1, 2})
+print(fs | {3})                  # frozenset({1, 2, 3})
+# fs.add(4)                      # AttributeError
+
+ro = MappingProxyType({"a": 1})
+# ro["a"] = 2                    # TypeError: read-only
+
+@dataclass(frozen=True)
+class Box:
+    items: list
+
+b = Box([1])
+b.items.append(2)                # allowed: frozen is shallow
+print(b)                         # Box(items=[1, 2])`,
+qs:[
+{q:`Which of these is immutable?`,o:[`list`,`set`,`frozenset`,`dict`],a:2,x:`frozenset cannot be changed after creation. list, set and dict can all be changed.`},
+{q:`A frozen dataclass has a list field. Can you call obj.items.append(5)?`,o:[`No, frozen makes everything immutable`,`Yes, frozen only blocks reassigning the attribute itself`,`Only if slots=True is also set`,`Only inside __post_init__`],a:1,x:`frozen is shallow. The attribute cannot be reassigned, but the list object it points to can change.`}
+]},
+{id:"4.2",s:4,t:`Apply Regular Expressions for Advanced Text Processing`,
+items:`Explain how regular expressions support matching, searching, validation and extraction|Compile reusable patterns with re.compile()|Search and match text with re.search() and re.match()|Locate multiple matches with re.findall() and re.finditer()|Transform and split text with re.sub() and re.split()|Construct patterns with capturing, named and non-capturing groups|Analyze how grouping and matching behavior affect extracted results|Select the right regular expression operation for a text-processing task`,
+notes:[
+`re.match() anchors at the start of the string. re.search() looks anywhere. fullmatch() needs the whole string to match.`,
+`findall() returns strings, or tuples when there are groups. finditer() returns match objects, which give you spans and named groups.`,
+`Named group: (?P<name>...). Non-capturing group: (?:...). Read a named group with m.group("name").`,
+`Use raw strings r"..." for patterns, so the backslashes reach the regex engine unchanged.`],
+code:String.raw`import re
+text = "Order 42 shipped on 2026-12-01; order 7 pending."
+
+print(re.findall(r"\d+", text))              # ['42', '2026', '12', '01', '7']
+m = re.search(r"(?P<year>\d{4})-(?P<month>\d{2})", text)
+print(m.group("year"), m.group("month"))      # 2026 12
+print(re.match(r"\d+", text))                # None (text starts with 'Order')
+print(re.sub(r"\d+", "#", "a1b22"))          # a#b#`,
+qs:[
+{q:`What does re.match(r"b", "abc") return?`,o:[`A match object`,`None`,`"b"`,`It raises re.error`],a:1,x:`match() only checks the start. The string starts with "a", so there is no match. Use search() to look anywhere.`},
+{q:`Which function returns a match object for every match?`,o:[`re.findall`,`re.finditer`,`re.split`,`re.compile`],a:1,x:`finditer() yields match objects. findall() returns plain strings or tuples.`}
+]},
+{id:"4.3",s:4,t:`Construct and Analyze Advanced String Formatting`,
+items:`Explain the compilation and evaluation characteristics of f-strings|Distinguish f-strings from str.format(), %-style formatting and string.Template|Construct f-strings with expressions and advanced format specifications|Use the f-string debugging specifier (=)|Apply custom format specifications when formatting values|Analyze runtime and performance differences between formatting approaches|Relate string formatting to the generated bytecode|Diagnose formatting exceptions and name-resolution problems in nested f-strings`,
+notes:[
+`f-strings are evaluated at run time, left to right, in the current scope. The compiler turns them into bytecode that builds the string directly.`,
+`f"{x=}" prints the expression text, the equals sign and the value. Good for quick debugging.`,
+`The format spec comes after a colon. f"{price:>10.2f}" right-aligns the number in width 10 with 2 decimals.`,
+`Before Python 3.12, an f-string expression cannot reuse the outer quote type, and it cannot contain a backslash.`,
+`Measure performance before you trust any claim. f-strings are usually the fastest of the common options.`],
+code:`x = 5
+name = "ana"
+price = 3.14159
+print(f"{x=}")               # x=5
+print(f"{name!r:>8}|")       # repr of name, padded to width 8
+print(f"{price:>10.2f}|")    # '      3.14|'
+print(f"{x*2 + 1:03d}")      # 011`,
+qs:[
+{q:`x = 5
+print(f"{x=}")
+
+What is printed?`,o:[`5`,`x=5`,`x = 5`,`SyntaxError`],a:1,x:`The = specifier prints the text x=, then the value 5, with no spaces added.`},
+{q:`What does f"{3.14159:.2f}" produce?`,o:[`3.14159`,`3.14`,`3.1`,`3.141`],a:1,x:`.2f means fixed-point with 2 digits after the decimal point.`}
+]},
+{id:"4.4",s:4,t:`Evaluate Secure Dynamic Templating and Injection Risks`,
+items:`Explain how unsafe dynamic evaluation and interpolation introduce security vulnerabilities|Recognize injection risks from untrusted values in dynamically generated text|Describe the intended uses of string.Template and template string literals (t-strings)|Analyze the behavior of template-based interpolation|Evaluate approaches for handling untrusted data in templating workflows|Select safeguards for applications that build text or structured content dynamically`,
+notes:[
+`eval() and exec() on user input can run any code. Never use them on untrusted data.`,
+`str.format() on an untrusted format string can leak attributes. "{0.__class__}" reveals type information. Keep format strings fixed in your code.`,
+`string.Template uses $name placeholders. substitute() raises KeyError on a missing value. safe_substitute() leaves the placeholder as it is. Neither runs code.`,
+`t-strings (PEP 750, Python 3.14+) keep the static text and the interpolated values apart, so code can check each value before it is used.`,
+`Validate or escape untrusted values. Use parameterized queries for SQL and HTML escaping for web output.`],
+code:String.raw`from string import Template
+
+user_input = "{0.__class__}"       # attacker-controlled
+print("Hello " + user_input)       # safe: no formatting happens
+
+t = Template("Hi $name")
+print(t.substitute(name="Ana"))    # Hi Ana
+print(t.safe_substitute())         # Hi $name
+# t.substitute() with no name raises KeyError`,
+qs:[
+{q:`Which is the safest way to build a SQL query that includes user input?`,o:[`An f-string with the input inserted`,`str.format with the input inserted`,`A parameterized query with ? placeholders`,`eval() on the query string`],a:2,x:`Parameters are sent separately from the SQL text, so the input cannot change the query's structure.`},
+{q:`What does Template.safe_substitute() do with a missing placeholder?`,o:[`Raises KeyError`,`Leaves the $placeholder text unchanged`,`Inserts an empty string`,`Runs the expression`],a:1,x:`safe_substitute() leaves unknown placeholders in place. substitute() would raise KeyError instead.`}
+]},
+{id:"5.1",s:5,t:`Explain Python Enhancement Proposals and Python Philosophy`,
+items:`Explain the purpose of PEPs|Describe the role of PEPs in Python design, development and standardization|Recognize the purpose and structure of PEP 1|Explain the role of PEP 8 in defining style recommendations|Explain the principles of PEP 20, The Zen of Python|Use import this to access the principles of Python's design philosophy|Explain the purpose of PEP 257 and its docstring recommendations`,
+notes:[
+`PEP means Python Enhancement Proposal. It is how Python changes and standards are proposed and recorded.`,
+`PEP 1 describes the PEP process itself. PEP 8 is the style guide. PEP 257 covers docstrings. PEP 20 is the Zen of Python.`,
+`import this prints the Zen of Python.`],
+code:`import this   # prints the Zen of Python (PEP 20)`,
+qs:[
+{q:`Which PEP is the style guide?`,o:[`PEP 1`,`PEP 8`,`PEP 20`,`PEP 257`],a:1,x:`PEP 8 is the style guide. PEP 1 is the PEP process, PEP 20 is the Zen, PEP 257 is docstrings.`},
+{q:`Which PEP covers docstring conventions?`,o:[`PEP 8`,`PEP 20`,`PEP 257`,`PEP 484`],a:2,x:`PEP 257 covers docstrings. PEP 484 covers type hints.`}
+]},
+{id:"5.2",s:5,t:`Apply PEP 8 Coding Conventions and Best Practices`,
+items:`Explain the purpose of consistent coding conventions|Apply PEP 8 recommendations for indentation and continuation lines|Recognize recommendations for line length, line breaks and blank lines|Apply conventions for whitespace, string quotes and trailing commas|Organize module imports according to recommended practice|Explain recommendations for source-file encoding|Distinguish block comments from inline comments|Apply naming conventions for modules, functions, classes, variables and constants|Recognize general programming recommendations in PEP 8|Identify code that does not follow established style conventions|Explain how automated checkers support consistent standards`,
+notes:[
+`Indent with 4 spaces. Keep code lines to 79 characters. Comments and docstrings: 72.`,
+`Imports go at the top, one per line. Group them: standard library, third party, local. Leave a blank line between groups.`,
+`Names: snake_case for functions and variables, CapWords for classes, UPPER_CASE for constants, a leading underscore for internal names.`,
+`Python source is UTF-8 by default. Inline comments need two spaces before the #. Use "x is None", not "x == None".`],
+code:`import os                        # standard library first
+import sys
+
+import requests                  # third-party group
+
+from myapp.utils import helper   # local group
+
+MAX_RETRIES = 3                  # constant: UPPER_CASE
+
+class HttpClient:                # class: CapWords
+    def fetch_data(self, url):   # function: snake_case
+        if url is None:          # compare with "is"
+            return None
+        return url.strip()       # inline comment needs two spaces`,
+qs:[
+{q:`What is the PEP 8 line-length limit for code?`,o:[`72`,`79`,`88`,`100`],a:1,x:`PEP 8 says 79 characters for code. Black uses 88 by default, which is a different tool.`},
+{q:`Which is the PEP 8 preferred way to compare with None?`,o:[`x == None`,`x is None`,`x === None`,`None.equals(x)`],a:1,x:`Use is or is not for singletons such as None.`}
+]},
+{id:"5.3",s:5,t:`Apply PEP 257 Documentation Conventions`,
+items:`Explain the purpose of docstrings in Python programs|Distinguish docstrings from ordinary code comments|Create docstrings for modules, classes, functions and methods where appropriate|Access existing documentation through object attributes and documentation tools|Distinguish one-line docstrings from multi-line docstrings|Apply PEP 257 recommendations for documentation structure and formatting|Explain how consistent documentation improves understanding and maintenance`,
+notes:[
+`A docstring is a string literal that is the first statement of a module, class or function. Python stores it in __doc__.`,
+`Comments are ignored by Python. Docstrings are real objects that help() and tools can read.`,
+`One-line docstring: triple quotes on one line, ends with a period, summary in the imperative mood. Multi-line: summary line, blank line, then details.`],
+code:`def area(w, h):
+    """Return the area of a rectangle.
+
+    Both arguments must be positive numbers.
+    """
+    return w * h
+
+print(area.__doc__.splitlines()[0])   # Return the area of a rectangle.
+# help(area) prints the full docstring`,
+qs:[
+{q:`Where must a docstring appear in a function?`,o:[`At the end of the body`,`As the first statement in the body`,`Before the def line`,`In a separate file only`],a:1,x:`Only a string literal placed as the first statement becomes __doc__.`},
+{q:`Which statement about docstrings and comments is correct?`,o:[`Both are ignored at runtime`,`Docstrings are stored in __doc__; comments are discarded`,`Comments are stored in __doc__`,`Docstrings must use single quotes`],a:1,x:`Docstrings are kept on the object. Comments are removed by the parser.`}
+]},
+{id:"5.4",s:5,t:`Use Linters, Formatters, and Code Quality Tools`,
+items:`Distinguish static analyzers, linters, auto-formatters, code fixers and static type checkers|Explain the kinds of problems each tool can identify|Configure and use linters such as Flake8, Pylint and Ruff|Use formatting and import-sorting tools such as Black, isort and Ruff|Explain how automated fixes differ from diagnostic-only checks|Apply suppressions such as # noqa and # pylint: disable|Distinguish inline, scoped and configuration-level suppressions|Evaluate when suppressing a diagnostic is justified and when fixing the code is better`,
+notes:[
+`Linters report problems (Flake8, Pylint, Ruff). Formatters rewrite layout (Black). Import sorters order imports (isort). Type checkers check annotations (mypy).`,
+`Ruff can lint, format and fix. Some tools change your code automatically. Others only report.`,
+`# noqa: E501 silences one rule on one line. # pylint: disable=invalid-name can be inline, block or module-level.`,
+`Suppress only with a reason. Fixing the code is usually the better choice.`],
+code:`import os                  # F401: 'os' imported but unused (Flake8 / Ruff)
+
+def add(a,b):              # E231 missing space; Black would reformat this
+    return a+b
+
+x = 1  # noqa: E501        # silence one rule on this line only
+
+def legacy_name():  # pylint: disable=invalid-name
+    pass`,
+qs:[
+{q:`Which tool only reformats code layout and does not report logic problems?`,o:[`Pylint`,`Flake8`,`Black`,`mypy`],a:2,x:`Black is an auto-formatter. Pylint and Flake8 are linters. mypy is a type checker.`},
+{q:`What does a # noqa comment do?`,o:[`Turns off all checks for the whole file`,`Suppresses warnings on that line`,`Deletes the line when Ruff runs`,`Enables strict mode`],a:1,x:`noqa applies to the line it sits on. Add a code such as noqa: E501 to limit it to one rule.`}
+]},
+{id:"5.5",s:5,t:`Analyze Dead Code and Code Coverage`,
+items:`Explain dead code and why unnecessary or unreachable code causes maintenance problems|Describe how code coverage tools collect execution information|Interpret coverage results to find unexecuted statements and branches|Recognize suspicious or unused execution paths that need investigation|Explain how coverage analysis supports maintenance and quality`,
+notes:[
+`Dead code is code that can never run, or that nothing uses. It adds reading and maintenance cost.`,
+`Coverage tools such as coverage.py record which lines and branches run during tests.`,
+`100% line coverage does not mean every branch was tested. Use branch coverage (--branch) to check both outcomes of each if.`,
+`Coverage shows what ran, not whether the tests checked anything useful.`],
+code:`# pip install coverage pytest
+# coverage run --branch -m pytest
+# coverage report -m          # lists the missing line numbers
+
+def sign(n):
+    if n > 0:
+        return "pos"
+    elif n < 0:
+        return "neg"
+    return "zero"     # if no test uses 0, this line shows as missing`,
+qs:[
+{q:`Which statement about code coverage is true?`,o:[`100% line coverage proves the code is correct`,`It shows which lines ran during the tests`,`It removes dead code automatically`,`It runs the tests in parallel`],a:1,x:`Coverage reports what executed. It does not prove correctness.`},
+{q:`Which measure checks whether both outcomes of an if statement were exercised?`,o:[`Line coverage`,`Branch coverage`,`Function count`,`Statement count`],a:1,x:`Branch coverage tracks each path through a decision point, such as the true and false outcomes.`}
+]},
+{id:"6.1",s:6,t:`Explain Fundamental Network Programming Concepts`,
+items:`Define and distinguish domains, network addresses, ports and communication protocols|Explain the purpose of URIs and URLs|Distinguish between URIs and URLs|Explain client-server communication models|Distinguish connection-oriented from connectionless communication|Recognize how basic networking concepts apply to Python applications`,
+notes:[
+`A URI identifies a resource. A URL is a URI that also says how to reach it. Every URL is a URI, but not every URI is a URL.`,
+`An IP address finds the machine. A port finds the service on it (HTTP uses 80, HTTPS uses 443).`,
+`TCP is connection-oriented: handshake, ordered and reliable delivery. UDP is connectionless: no handshake and no delivery guarantee.`,
+`In the client-server model, the server waits for requests and the client starts each conversation.`],
+code:String.raw`import socket
+# A TCP server socket (connection-oriented)
+srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+srv.bind(("127.0.0.1", 0))        # port 0: the OS picks a free port
+srv.listen()
+print("listening on port", srv.getsockname()[1])
+srv.close()`,
+qs:[
+{q:`Which statement is correct?`,o:[`Every URI is a URL`,`Every URL is a URI`,`URIs and URLs are unrelated`,`URLs are only used for files`],a:1,x:`A URL is one kind of URI. It adds the access method and location.`},
+{q:`Which protocol is connection-oriented?`,o:[`UDP`,`TCP`,`ARP`,`IP`],a:1,x:`TCP sets up a connection first and guarantees ordered delivery. UDP, ARP and IP do not.`}
+]},
+{id:"6.2",s:6,t:`Use HTTP in Python Applications`,
+items:`Explain the purpose and general operation of the HTTP protocol|Recognize differences between HTTP protocol versions|Explain the purposes of GET, POST, PUT, DELETE and PATCH|Distinguish informational, successful, redirection, client-error and server-error status categories|Select appropriate HTTP methods for common application operations|Use urllib, http and requests|Interpret the structure and results of basic HTTP interactions`,
+notes:[
+`HTTP is request and response. HTTP/1.1 sends text one request at a time per connection. HTTP/2 is binary and multiplexed. HTTP/3 runs over QUIC.`,
+`GET reads. POST creates or triggers an action. PUT replaces a resource. PATCH changes part of it. DELETE removes it.`,
+`Status classes: 1xx informational, 2xx success, 3xx redirection, 4xx client error, 5xx server error.`,
+`urllib and http.client are in the standard library. requests is third-party (pip install requests).`],
+code:String.raw`import urllib.request, json
+
+with urllib.request.urlopen("https://httpbin.org/get") as r:
+    print(r.status)                  # 200
+    body = json.loads(r.read())
+    print(body["url"])               # https://httpbin.org/get`,
+qs:[
+{q:`Which status code class means redirection?`,o:[`2xx`,`3xx`,`4xx`,`5xx`],a:1,x:`3xx responses tell the client to look somewhere else, for example with a Location header.`},
+{q:`Which HTTP method is the most appropriate for creating a new resource?`,o:[`GET`,`POST`,`DELETE`,`HEAD`],a:1,x:`POST is used to create a resource in most REST designs. GET only reads.`}
+]},
+{id:"6.3",s:6,t:`Interact with REST Web Services`,
+items:`Explain REST as an architectural style|Describe REST constraints: client-server separation, statelessness, cacheability, uniform interface and layered system|Identify common REST elements: resources, endpoints, requests, responses and data formats|Explain how HTTP methods relate to resource-oriented operations|Consume REST APIs from Python applications|Perform basic CRUD operations against web services|Analyze responses from REST APIs and select appropriate follow-up actions`,
+notes:[
+`REST is an architectural style, not a protocol. Resources are nouns in the URL, and HTTP methods are the verbs.`,
+`Statelessness: each request carries all the information it needs. The server keeps no session between calls.`,
+`CRUD mapping: Create = POST, Read = GET, Update = PUT or PATCH, Delete = DELETE.`,
+`Check the status code and body before the next step. For example: retry on 503, fix the request on 400, re-authenticate on 401.`],
+code:`import requests                       # pip install requests
+
+base = "https://jsonplaceholder.typicode.com/todos"
+r = requests.get(f"{base}/1")                          # Read
+print(r.status_code, r.json()["title"])
+r = requests.post(base, json={"title": "new", "completed": False})  # Create
+print(r.status_code)                                   # 201`,
+qs:[
+{q:`Which REST constraint means the server keeps no client session between requests?`,o:[`Cacheability`,`Statelessness`,`Layered system`,`Uniform interface`],a:1,x:`Each request must carry its own context, such as an auth token. The server stores no session state.`},
+{q:`Which HTTP method is used to update an existing resource?`,o:[`POST only`,`PUT or PATCH`,`GET`,`HEAD`],a:1,x:`PUT replaces the resource. PATCH changes part of it. Both are update methods.`}
+]},
+{id:"6.4",s:6,t:`Implement Database Operations Using Python`,
+items:`Explain how Python applications communicate with relational databases|Describe the purpose of the sqlite3 module and SQLite databases|Create and close database connections using the appropriate methods|Create tables and define basic structures|Construct SQL statements using SELECT, INSERT INTO, UPDATE and DELETE|Execute SQL with cursor methods such as execute() and executemany()|Retrieve results with fetchone() and fetchall()|Perform database create, read, update and delete operations|Explain transaction boundaries and their role in consistent data|Use parameterized or prepared statements correctly`,
+notes:[
+`sqlite3 is in the standard library. connect() opens a file or ":memory:". cursor() runs the SQL.`,
+`Use ? placeholders and pass the values as a tuple. Never build SQL with f-strings from user input.`,
+`Changes sit inside a transaction. commit() saves them and rollback() undoes them. Using the connection in a with block commits or rolls back, but does not close it.`,
+`executemany(sql, rows) runs one statement for many rows.`],
+code:`import sqlite3
+
+con = sqlite3.connect(":memory:")
+cur = con.cursor()
+cur.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)")
+cur.executemany("INSERT INTO users (name) VALUES (?)", [("Ana",), ("Raj",)])
+con.commit()
+
+name = "Ana"
+cur.execute("SELECT id, name FROM users WHERE name = ?", (name,))
+print(cur.fetchone())             # (1, 'Ana')
+con.close()`,
+qs:[
+{q:`Which placeholder approach is correct for sqlite3 parameters?`,o:[`Insert the value with an f-string`,`Use ? placeholders with a tuple of values`,`Use %s and concatenate the string`,`Use $name only`],a:1,x:`sqlite3 binds the values safely when you pass them as a tuple next to the ? placeholders.`},
+{q:`After an INSERT, which call makes the change permanent?`,o:[`cursor.close()`,`connection.commit()`,`fetchall()`,`execute("SAVE")`],a:1,x:`commit() ends the transaction and saves the change. Closing the cursor does not.`}
+]},
+{id:"6.5",s:6,t:`Configure and Analyze Application Logging`,
+items:`Explain the purpose of application event logging|Distinguish logging levels and their intended uses|Configure logging behavior using logger objects|Create and use custom handlers and formatters|Access LogRecord attributes when building messages and formats|Explain the hierarchy of logging.Logger objects|Analyze log record propagation between related loggers and modules|Configure structured logging that produces machine-readable records|Use structlog to create JSON-formatted log events with context|Explain how structured logging can include context IDs and stack traces`,
+notes:[
+`Levels: DEBUG 10, INFO 20, WARNING 30, ERROR 40, CRITICAL 50. The root logger's default level is WARNING.`,
+`Loggers form a tree by dotted name: app.db is a child of app. Records propagate up to parent handlers unless propagate is False.`,
+`A handler decides where output goes. A formatter decides how it looks. Placeholders include %(levelname)s, %(name)s and %(message)s.`,
+`logger.exception() logs at ERROR level and includes the traceback.`,
+`structlog produces key-value or JSON events. Bind the context once with bind(), and the fields appear in every event.`],
+code:`import logging, sys
+
+log = logging.getLogger("app.db")
+h = logging.StreamHandler(sys.stdout)
+h.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+log.addHandler(h)
+log.setLevel(logging.INFO)
+
+log.debug("hidden")          # below INFO, not printed
+log.info("connected")        # INFO app.db: connected
+log.warning("slow query")    # WARNING app.db: slow query`,
+qs:[
+{q:`What is the default level of the root logger?`,o:[`DEBUG`,`INFO`,`WARNING`,`ERROR`],a:2,x:`Python's root logger starts at WARNING. INFO and DEBUG messages are dropped until you lower the level.`},
+{q:`Logger "app.db" has no handler of its own, but the root logger has one. What happens to a record from app.db?`,o:[`It is dropped`,`It propagates up to the root logger's handler`,`It is written twice`,`It raises an error`],a:1,x:`Records propagate to parent loggers. The root handler writes it once.`}
+]},
+{id:"7.1",s:7,t:`Apply Advanced Version Control Strategies`,
+items:`Explain trunk-based development, feature branches, release branches and long-lived branches|Compare the advantages, limits and trade-offs of branching strategies|Select a development and integration strategy based on team needs|Explain how rebasing affects commit history and change integration|Apply cherry-picking and other history-management techniques|Explain how commit history, tags and releases support traceability, auditing and rollback|Use feature flags to separate integrating code from releasing features|Evaluate how version control practice affects collaboration and release management`,
+notes:[
+`Trunk-based: short-lived branches merged into main often. Feature branch: one branch per feature. Release branch: stabilize a version while main keeps moving.`,
+`Rebase replays your commits on a new base, so the commit hashes change. Do not rebase branches that other people already use.`,
+`Cherry-pick copies one commit onto another branch. It is useful for hotfixes.`,
+`Feature flags let unfinished code merge into main while the feature stays off in production.`],
+code:`git checkout -b feature/login          # feature branch
+git commit -am "add login form"
+git rebase main                        # new hashes on top of main
+git checkout main
+git cherry-pick a1b2c3d                # copy one hotfix commit
+git tag -a v1.4.0 -m "release 1.4.0"   # a traceable release point`,
+qs:[
+{q:`Why is rebasing a shared branch risky?`,o:[`It deletes tags`,`It rewrites commit history that others may already have built on`,`It makes merging impossible`,`It removes feature flags`],a:1,x:`Rewritten commits look new to everyone else, which causes duplicate commits and painful merges.`},
+{q:`What do feature flags let a team do?`,o:[`Skip code review`,`Merge unfinished code and turn the feature on later`,`Create release tags automatically`,`Replace branches entirely`],a:1,x:`A flag hides unfinished work behind a switch. Integration and release are then separate decisions.`}
+]},
+{id:"7.2",s:7,t:`Manage Technical Risks and Development Decisions`,
+items:`Identify and track technical risks, assumptions, blockers and dependencies across the lifecycle|Explain how unresolved dependencies and risks affect delivery and maintainability|Communicate technical changes and risks at a detail level suited to the audience|Maintain decision records for significant engineering decisions|Document alternatives, assumptions and consequences of technical decisions|Establish escalation paths for issues the team cannot resolve|Explain how transparent technical communication supports coordinated delivery`,
+notes:[
+`Keep a risk and assumption log. Every item needs an owner, a status and a review date.`,
+`An Architecture Decision Record (ADR) captures the context, the decision, the alternatives and the consequences of one choice.`,
+`Escalate when a blocker is outside the team's control, is past its deadline, or needs a decision above the team.`],
+code:`# ADR-0007: Use PostgreSQL for orders
+Status: Accepted
+Context: need ACID transactions and reporting queries.
+Decision: PostgreSQL 16, managed service.
+Alternatives: DynamoDB (weak for joins), MySQL (less team experience).
+Consequences: extra ops cost; schema migrations managed with Alembic.`,
+qs:[
+{q:`Which record captures the context, options and consequences of one technical choice?`,o:[`Sprint burndown chart`,`Architecture Decision Record`,`Changelog`,`Code comment`],a:1,x:`An ADR keeps the reasoning, so the team can revisit the choice later with the full context.`},
+{q:`When should a blocker be escalated?`,o:[`Never; the team solves all blockers`,`When it is outside the team's control or past its deadline`,`Only after the release`,`Only when a bug reaches production`],a:1,x:`Escalation is for blockers the team cannot clear itself, such as a decision that sits above the team.`}
+]},
+{id:"7.3",s:7,t:`Integrate AI-Assisted Tools into Professional Engineering Workflows`,
+items:`Explain the capabilities and limits of code-generation models and AI coding assistants|Describe the roles of retrieval-augmented tools and agent-based development systems|Select AI-assisted approaches based on task complexity, available context, constraints and risk|Construct prompts and supporting context for multi-step development tasks|Use AI assistance to explore and understand unfamiliar codebases|Apply AI tools to identify dependencies, generate tests, investigate defects and propose refactoring|Evaluate AI suggestions against project requirements and architecture|Analyze the productivity benefits and costs of AI-assisted workflows|Consider review effort, defect risk and maintainability when evaluating AI-generated changes|Identify when autonomous or semi-autonomous AI actions need extra safeguards or human approval`,
+notes:[
+`Code models predict likely code. They can sound confident and still be wrong. They do not know your private context unless you give it to them.`,
+`Retrieval-augmented tools fetch relevant docs or code first, then ask the model to answer from them. Agents plan steps and call tools in a loop.`,
+`A good prompt gives: the goal, the constraints, the relevant files, the expected output, and the test that defines done.`,
+`Require explicit human approval before an agent deletes data, pushes to production, spends money or changes access rights.`],
+code:`Goal: add rate limiting to /api/orders.
+Context: FastAPI app, Redis available. See app/deps.py and app/routes/orders.py.
+Constraints: no new dependencies; keep the public API unchanged.
+Done when: pytest tests/test_orders.py passes and requests above 100 per minute get HTTP 429.
+Output: a diff plus a short list of risks. Do not commit.`,
+qs:[
+{q:`Which approach fetches relevant documents first, then asks the model to answer from them?`,o:[`Retrieval-augmented generation`,`Fine-tuning only`,`Random sampling`,`Static analysis`],a:0,x:`Retrieval-augmented generation (RAG) grounds the answer in retrieved material, which lowers invented answers.`},
+{q:`Which AI-assisted action most clearly needs explicit human approval?`,o:[`Suggesting a refactor in a draft pull request`,`Deleting production data`,`Explaining what a function does`,`Generating a unit test on a feature branch`],a:1,x:`Deleting production data is irreversible and has high impact. It needs a human to approve it.`}
+]},
+{id:"7.4",s:7,t:`Apply Governance and Accountability to AI-Assisted Development`,
+items:`Identify risks of AI-generated software: incorrect or nonexistent APIs, insecure code and hidden dependencies|Recognize licensing, intellectual property, data leakage and provenance concerns|Select validation approaches matched to the complexity and risk of the change|Verify generated code and technical claims against authoritative docs and source code|Use tests and independent evidence to evaluate AI-generated implementations|Follow policies on confidential information, proprietary code, credentials and external AI services|Explain the responsibilities of developers and reviewers for AI-generated code|Identify changes that need explicit human approval before commit, deployment or production use|Retain human responsibility for correctness, security, compliance and consequences`,
+notes:[
+`AI can invent functions, parameters or packages that do not exist. Check every API against the official docs or the installed library.`,
+`Do not paste secrets, customer data or proprietary code into external tools unless your policy allows it.`,
+`Generated code can resemble licensed code. Follow your organization's rules on provenance.`,
+`The person who merges the change owns it. "The AI wrote it" is not a defense in a review or an incident.`],
+code:`# Check an AI-suggested API before you trust it
+import inspect, json
+print(hasattr(json, "loads"))              # True
+print(inspect.signature(json.dumps))       # check the real parameters
+# If the attribute is missing or the signature is different, the suggestion is wrong.`,
+qs:[
+{q:`An AI suggests a library function that does not exist. What is this risk called?`,o:[`Hallucinated API`,`Race condition`,`Memory leak`,`Cache miss`],a:0,x:`A hallucinated API is an invented function, method or package. It looks plausible but does not exist.`},
+{q:`Who remains responsible for the correctness and security of AI-generated code that gets merged?`,o:[`The AI vendor`,`Nobody, since the model wrote it`,`The developers and reviewers who merge it`,`The compiler`],a:2,x:`Responsibility stays with the humans who accept the change, whatever tool produced it.`}
+]}
+];
+// Spread the correct answers across A-D so the position is not a clue (fixed rotation, same every load)
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{
+  const n=q.o.length, r=(parseInt(o.id.replace(".",""),10)+i*3)%n;
+  q.o=q.o.slice(r).concat(q.o.slice(0,r));
+  q.a=(q.a-r+n)%n;
+}));
+const QMAP={};
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{QMAP[o.id+"-"+i]=Object.assign({},q,{id:o.id,sec:o.s})}));
+const QTOTAL=Object.keys(QMAP).length;
+const KEY="pcpp1-trainer-v1";
+let prog=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!prog||typeof prog!=="object")prog={};
+prog.items=prog.items||{};
+prog.qa=prog.qa||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const itemsOf=o=>o.items.split("|");
+const objDone=o=>itemsOf(o).filter((_,i)=>prog.items[o.id+"-"+i]).length;
+const verdict=ok=>ok?"<b>Correct.</b> ":"<b>Not quite.</b> ";
+let cur="1.1";
+let Q=null;
+
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+function updateTop(){
+  let t=0,d=0;
+  OBJ.forEach(o=>{t+=itemsOf(o).length;d+=objDone(o)});
+  const vals=Object.values(prog.qa), right=vals.filter(v=>v.ok).length;
+  $("overallText").textContent="Checklist "+d+"/"+t+" ("+Math.round(100*d/t)+"%)  ·  Questions answered "+vals.length+"/"+QTOTAL+", correct "+right;
+  $("overallBar").style.width=(100*d/t)+"%";
+}
+
+function renderNav(){
+  const q=$("search").value.trim().toLowerCase();
+  let h="";
+  SECTIONS.forEach(s=>{
+    const list=OBJ.filter(o=>o.s===s.n&&(!q||(o.id+" "+o.t).toLowerCase().includes(q)));
+    if(!list.length)return;
+    h+='<div class="sec">Section '+s.n+' · '+s.weight+'% of exam</div>';
+    list.forEach(o=>{
+      const d=objDone(o), t=itemsOf(o).length;
+      h+='<button class="obj'+(o.id===cur?' on':'')+(d===t?' full':'')+'" data-id="'+o.id+'"><span>'+o.id+'  '+esc(o.t)+'</span><small>'+d+'/'+t+'</small></button>';
+    });
+  });
+  $("nav").innerHTML=h;
+}
+
+function qHtml(o,i){
+  const key=o.id+"-"+i, q=o.qs[i], st=prog.qa[key];
+  let h='<div class="qbox" data-q="'+key+'"><div class="qtext">'+esc(q.q)+'</div>';
+  q.o.forEach((x,k)=>{
+    let c="opt";
+    if(st){if(k===q.a)c+=" right";else if(k===st.p)c+=" wrong"}
+    h+='<button class="'+c+'" data-i="'+k+'"'+(st?' disabled':'')+'>'+esc(x)+'</button>';
+  });
+  h+='<div class="expl"'+(st?'':' hidden')+'>'+(st?verdict(st.ok)+esc(q.x):'')+'</div></div>';
+  return h;
+}
+
+function renderLearn(){
+  const o=OBJ.find(x=>x.id===cur), s=SECTIONS.find(x=>x.n===o.s);
+  let h='<div class="crumb">Section '+s.n+' · '+esc(s.title)+' · '+s.weight+'% of exam</div>';
+  h+='<h2>Objective '+o.id+': '+esc(o.t)+'</h2>';
+  h+='<h3>Syllabus checklist</h3><ul class="checks">';
+  itemsOf(o).forEach((t,i)=>{
+    const k=o.id+"-"+i;
+    h+='<li><label><input type="checkbox" data-k="'+k+'"'+(prog.items[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>';
+  });
+  h+='</ul><h3>Key ideas</h3><ul class="notes">'+o.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+  if(o.code)h+='<h3>Code example</h3><pre>'+esc(o.code)+'</pre>';
+  h+='<h3>Practice</h3>'+o.qs.map((q,i)=>qHtml(o,i)).join('');
+  $("learnView").innerHTML=h;
+}
+
+function renderSetup(){
+  $("qSetup").innerHTML='<h2>Practice quiz</h2>'+
+  '<p class="muted">Random questions from the syllabus. Each answer is checked right away. Quiz scores are not saved.</p>'+
+  '<div class="row"><label>Section<select id="qSec"><option value="0">All sections</option>'+
+  SECTIONS.map(s=>'<option value="'+s.n+'">'+s.n+'. '+esc(s.title)+'</option>').join('')+
+  '</select></label><label>Questions<select id="qCount"><option value="10">10</option><option value="20" selected>20</option><option value="999">All</option></select></label>'+
+  '<button id="qStart" class="primary">Start</button></div>';
+}
+
+function startQuiz(){
+  const sec=+$("qSec").value, n=+$("qCount").value;
+  const keys=Object.keys(QMAP).filter(k=>!sec||QMAP[k].sec===sec);
+  Q={list:shuffle(keys).slice(0,n),i:0,score:0,miss:[]};
+  showQ();
+}
+
+function showQ(){
+  const r=$("qRun");
+  if(Q.i>=Q.list.length){
+    r.innerHTML='<div class="result"><h3>Score: '+Q.score+' / '+Q.list.length+' ('+Math.round(100*Q.score/Q.list.length)+'%)</h3>'+
+      (Q.miss.length
+        ?'<h4>Missed questions</h4>'+Q.miss.map(k=>{const q=QMAP[k];return '<div class="qbox"><div class="qtext">'+esc(q.q)+'</div><div class="expl"><b>Answer:</b> '+esc(q.o[q.a])+'<br>'+esc(q.x)+'</div></div>'}).join('')
+        :'<p>No misses.</p>')+'</div>';
+    return;
+  }
+  const q=QMAP[Q.list[Q.i]];
+  let h='<div class="qprog">Question '+(Q.i+1)+' of '+Q.list.length+' · Section '+q.sec+' · Objective '+q.id+'</div>';
+  h+='<div class="qbox"><div class="qtext">'+esc(q.q)+'</div>';
+  shuffle(q.o.map((_,k)=>k)).forEach(k=>{h+='<button class="opt" data-i="'+k+'">'+esc(q.o[k])+'</button>'});
+  h+='<div class="expl" hidden></div></div>';
+  r.innerHTML=h;
+}
+
+function show(v){
+  $("learnView").hidden=v!=="learn";
+  $("quizView").hidden=v!=="quiz";
+  $("tabLearn").classList.toggle("active",v==="learn");
+  $("tabQuiz").classList.toggle("active",v==="quiz");
+  $("codeView").hidden=v!=="code";
+  $("tabCode").classList.toggle("active",v==="code");
+}
+
+$("nav").onclick=e=>{
+  const b=e.target.closest(".obj");
+  if(!b)return;
+  cur=b.dataset.id;
+  renderNav(); renderLearn(); show("learn");
+  window.scrollTo(0,0);
+};
+
+$("learnView").onclick=e=>{
+  const cb=e.target.closest('input[type="checkbox"]');
+  if(cb){
+    prog.items[cb.dataset.k]=cb.checked;
+    save(); renderNav(); updateTop();
+    return;
+  }
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled)return;
+  const box=b.closest(".qbox"), key=box.dataset.q, q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  prog.qa[key]={p:pick,ok:ok};
+  save();
+  box.querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=box.querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  updateTop();
+};
+
+$("quizView").onclick=e=>{
+  if(e.target.closest("#qStart")){startQuiz();return}
+  if(e.target.closest("#qNext")){Q.i++;showQ();return}
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled||!Q)return;
+  const key=Q.list[Q.i], q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  if(ok)Q.score++;else Q.miss.push(key);
+  $("qRun").querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=$("qRun").querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  ex.insertAdjacentHTML("afterend",'<button id="qNext" class="primary">'+(Q.i+1<Q.list.length?'Next':'See score')+'</button>');
+};
+
+/*CH_START*/
+const CHALLENGES=[
+ {
+  "id": "C1",
+  "obj": "1.1",
+  "sec": 1,
+  "t": "Operators on a Vec class",
+  "task": "Define class Vec(x, y) with __add__, __mul__ (multiply both parts by a number), __abs__ and __str__ returning Vec(x, y). Print these three lines: Vec(1, 2) + Vec(3, 4); Vec(3, 4) * 2; abs(Vec(3, 4)). Print the abs result as a float.",
+  "hint": "__str__ is used by print(). abs() calls __abs__.",
+  "expected": "Vec(4, 6)\nVec(6, 8)\n5.0"
+ },
+ {
+  "id": "C2",
+  "obj": "1.2",
+  "sec": 1,
+  "t": "A counting decorator",
+  "task": "Write a decorator counted that counts how many times the decorated function was called. Keep the function's name and docstring. Decorate square(n) (docstring: Return n squared.) and call square(3), square(4). Then print: the two results on their own lines, then the call count, then the name and docstring separated by one space.",
+  "hint": "Use functools.wraps. Store the counter as an attribute on the wrapper.",
+  "expected": "9\n16\n2\nsquare Return n squared."
+ },
+ {
+  "id": "C3",
+  "obj": "2.1",
+  "sec": 2,
+  "t": "Abstract base class",
+  "task": "Create an ABC Shape with an abstract method area(). Create Circle(r) with area = round(pi * r*r, 2) and Rect(w, h) with area = w*h. For each shape in the list [Circle(1), Rect(2, 5)], print the class name and the area. Then try to create Shape(); if it raises TypeError, print: cannot instantiate Shape",
+  "hint": "Use math.pi.",
+  "expected": "Circle 3.14\nRect 10\ncannot instantiate Shape"
+ },
+ {
+  "id": "C4",
+  "obj": "2.4",
+  "sec": 2,
+  "t": "Grouping and except*",
+  "task": "Write run(tasks) that calls each task. Collect any Exception raised. If there were errors, raise ExceptionGroup('batch', errors). Call run with these four tasks, in order: ok (does nothing), bad_value (raises ValueError 'v1'), bad_key (raises KeyError 'k1'), bad_value2 (raises ValueError 'v2'). Catch the group with except* ValueError and print: value errors: <count>. Also catch except* KeyError and print: key errors: <count>.",
+  "hint": "Python 3.11+ is needed for ExceptionGroup and except*.",
+  "expected": "value errors: 2\nkey errors: 1"
+ },
+ {
+  "id": "C5",
+  "obj": "3.1",
+  "sec": 3,
+  "t": "Shallow copy, deep copy and pickle",
+  "task": "Start with orig = {'tags': ['a', 'b'], 'n': 1}. Make shallow = copy.copy(orig) and deep = copy.deepcopy(orig). Then append 'c' to orig['tags']. Print shallow['tags'], then deep['tags']. Then pickle orig, load it back as restored, and print two values: restored == orig, then restored is orig.",
+  "hint": "Shallow copies share nested lists. Loading a pickle always creates new objects.",
+  "expected": "['a', 'b', 'c']\n['a', 'b']\nTrue False"
+ },
+ {
+  "id": "C6",
+  "obj": "3.3",
+  "sec": 3,
+  "t": "Parse CSV, compute totals, output JSON",
+  "task": "Use this exact CSV text: item,qty,price on the first line, then pen,3,1.5 / book,1,12.0 / cup,2,4.25 (one row per line). Read it with csv.DictReader. For each row compute line_total = qty * price (qty as int, price as float). Print one line: json.dumps of a list of dicts with keys item and line_total, in row order. Then print the sum of all line totals rounded to 2 decimals.",
+  "hint": "CSV values are strings. Convert them before you multiply.",
+  "expected": "[{\"item\": \"pen\", \"line_total\": 4.5}, {\"item\": \"book\", \"line_total\": 12.0}, {\"item\": \"cup\", \"line_total\": 8.5}]\n25.0"
+ },
+ {
+  "id": "C7",
+  "obj": "3.5",
+  "sec": 3,
+  "t": "Frozen dataclass with __post_init__",
+  "task": "Define a dataclass Order with keyword-only fields sku: str, qty: int, unit: float, and a derived field total: float = field(init=False). Use frozen=True and slots=True. In __post_init__ set total = round(qty * unit, 2) (use object.__setattr__). Create o = Order(sku='A1', qty=3, unit=2.5). Print o (the default repr). Then try to set o.qty = 10; if it raises an exception, print its class name. Then print o.total.",
+  "hint": "Frozen dataclasses raise FrozenInstanceError on assignment.",
+  "expected": "Order(sku='A1', qty=3, unit=2.5, total=7.5)\nFrozenInstanceError\n7.5"
+ },
+ {
+  "id": "C8",
+  "obj": "4.2",
+  "sec": 4,
+  "t": "Regex with named groups",
+  "task": "Use this exact log text, one entry per line: 2026-11-30 ERROR disk full / 2026-12-01 INFO started / 2026-12-01 ERROR timeout after 30s. Compile a pattern with named groups date (YYYY-MM-DD), level (ERROR or INFO) and msg (the rest of the line). For each match whose level is ERROR, print: date, then a space, then |, then a space, then msg. Finally print the number of matches found by findall.",
+  "hint": "Use finditer for the loop and findall for the count.",
+  "expected": "2026-11-30 | disk full\n2026-12-01 | timeout after 30s\n3"
+ },
+ {
+  "id": "C9",
+  "obj": "4.3",
+  "sec": 4,
+  "t": "Aligned table with f-strings",
+  "task": "Given items = [('apple', 3, 1.5), ('melon', 1, 12.25), ('kiwi', 12, 0.4)]. Print a header line with f-string alignment: Item left-aligned in width 8, Qty right-aligned in width 5, Price right-aligned in width 9. Then print one line per item: name left-aligned width 8, qty right-aligned width 5, price with 2 decimals right-aligned width 9.",
+  "hint": "Format spec: <8 left, >5 right, .2f for two decimals.",
+  "expected": "Item      Qty    Price\napple       3     1.50\nmelon       1    12.25\nkiwi       12     0.40"
+ },
+ {
+  "id": "C10",
+  "obj": "5.3",
+  "sec": 5,
+  "t": "Docstring and a vowel counter",
+  "task": "Write count_vowels(text) that returns how many of a, e, i, o, u appear in text, ignoring case. Give it the docstring: Return the number of vowels (a, e, i, o, u) in text, ignoring case. Print count_vowels('Hello World'), then count_vowels('PYTHON'), then the first line of count_vowels.__doc__.",
+  "hint": "splitlines()[0] gives the first line of a docstring.",
+  "expected": "3\n1\nReturn the number of vowels (a, e, i, o, u) in text, ignoring case."
+ },
+ {
+  "id": "C11",
+  "obj": "5.2",
+  "sec": 5,
+  "t": "Naming convention converter",
+  "task": "Write camel_to_snake(name) that converts a CapWords or camelCase name to snake_case, using only the re module and str.lower(). Print camel_to_snake for these names, one per line, in order: HttpClient, parseUserId, Shape.",
+  "hint": "re.sub with a lookahead for capital letters, then lower(). Strip a leading underscore if your pattern adds one.",
+  "expected": "http_client\nparse_user_id\nshape"
+ },
+ {
+  "id": "C12",
+  "obj": "6.4",
+  "sec": 6,
+  "t": "SQLite insert, select and count",
+  "task": "Use an in-memory sqlite3 database. Create table books(id INTEGER PRIMARY KEY, title TEXT, year INTEGER). Insert these with executemany and ? placeholders: Dune 1965, Neuromancer 1984, Foundation 1951. Commit. Select titles where year > 1960 ordered by year, using a ? parameter with value 1960. Print each title on its own line. Then print the total row count.",
+  "hint": "Pass parameters as a tuple. Commit after the inserts.",
+  "expected": "Dune\nNeuromancer\n3"
+ },
+ {
+  "id": "C13",
+  "obj": "6.5",
+  "sec": 6,
+  "t": "Logger hierarchy and levels",
+  "task": "Call logging.basicConfig with stream=sys.stdout, level INFO and format %(levelname)s|%(name)s|%(message)s. Get logger shop.cart. Log: debug 'not shown', info 'item added', warning 'stock low'. Get logger shop.cart.tax and log error 'tax service down'. Then print the name of the effective level of shop.cart (use logging.getLevelName).",
+  "hint": "DEBUG is below INFO, so it is not printed. Child loggers pass records up to the parent handler.",
+  "expected": "INFO|shop.cart|item added\nWARNING|shop.cart|stock low\nERROR|shop.cart.tax|tax service down\nINFO"
+ },
+ {
+  "id": "C14",
+  "obj": "7.4",
+  "sec": 7,
+  "t": "Check that suggested APIs really exist",
+  "task": "An AI suggested these names. For each (module, name) pair in this order: (json, loads), (json, dumps), (json, parse_fast), (math, sqrt), check with hasattr. Print one line per pair: the name, a space, then exists or MISSING.",
+  "hint": "hasattr returns True or False.",
+  "expected": "loads exists\ndumps exists\nparse_fast MISSING\nsqrt exists"
+ }
+];
+/*CH_END*/
+const norm=s=>String(s).replace(/\r\n?/g,"\n").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/^\n+|\n+$/g,"");
+
+function renderCode(){
+  let h='<h2>Coding lab</h2>'+
+  '<p class="muted">Write the code on your own machine and run it. Paste the output here. The check compares the output only, not your code. Trailing spaces and blank lines at the ends are ignored. Python 3.11+ is assumed.</p>';
+  let sec=0;
+  CHALLENGES.forEach(c=>{
+    if(c.sec!==sec){
+      sec=c.sec;
+      h+='<h3>Section '+sec+': '+esc(SECTIONS.find(s=>s.n===sec).title)+'</h3>';
+    }
+    const st=prog.code&&prog.code[c.id];
+    h+='<div class="qbox" data-c="'+c.id+'"><div class="qtext">'+esc(c.id)+'  ·  Objective '+esc(c.obj)+(st&&st.ok?'<span class="tag">passed</span>':'')+'</div>'+
+    '<div>'+esc(c.task)+'</div>'+
+    (c.hint?'<div class="muted">Hint: '+esc(c.hint)+'</div>':'')+
+    '<textarea class="out" rows="6" placeholder="Paste your output here"></textarea>'+
+    '<div class="row2"><button class="primary chk">Check output</button><button class="ghost reveal" hidden>Show expected output</button></div>'+
+    '<div class="res"></div></div>';
+  });
+  $("codeView").innerHTML=h;
+}
+
+$("codeView").onclick=e=>{
+  const box=e.target.closest(".qbox");
+  if(!box)return;
+  const c=CHALLENGES.find(x=>x.id===box.dataset.c);
+  if(e.target.closest(".reveal")){
+    box.querySelector(".res").innerHTML='<b>Expected output:</b><pre>'+esc(c.expected)+'</pre>';
+    return;
+  }
+  if(!e.target.closest(".chk"))return;
+  const mine=norm(box.querySelector(".out").value), want=norm(c.expected);
+  const ok=mine===want;
+  prog.code=prog.code||{};
+  prog.code[c.id]={ok:ok||!!(prog.code[c.id]&&prog.code[c.id].ok)};
+  save();
+  let msg;
+  if(ok){
+    msg='<b>Correct.</b> Your output matches the expected output.';
+  }else{
+    const a=mine.split("\n"), b=want.split("\n");
+    let i=0;
+    while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+    const exp=b[i]===undefined?"(no more lines)":b[i];
+    const got=a[i]===undefined?"(no more lines)":a[i];
+    msg='<b>Not matching.</b> First difference is at line '+(i+1)+'.<br>Expected: <code>'+esc(exp)+'</code><br>Yours: <code>'+esc(got)+'</code>';
+    box.querySelector(".reveal").hidden=false;
+  }
+  box.querySelector(".res").innerHTML=msg;
+  if(ok&&!box.querySelector(".tag")){
+    box.querySelector(".qtext").insertAdjacentHTML("beforeend",'<span class="tag">passed</span>');
+  }
+};
+
+$("tabCode").onclick=()=>show("code");
+$("search").oninput=renderNav;
+$("tabLearn").onclick=()=>show("learn");
+$("tabQuiz").onclick=()=>show("quiz");
+$("tabReset").onclick=()=>{
+  if(confirm("Clear all checkboxes and question answers?")){
+    prog={items:{},qa:{},code:{}};
+    save(); renderNav(); renderLearn(); updateTop();
+  }
+};
+
+renderSetup();
+renderCode();
+renderNav();
+renderLearn();
+updateTop();
+show("learn");
+</script>
+</body>
+</html>

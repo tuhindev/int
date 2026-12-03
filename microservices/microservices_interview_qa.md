@@ -325,6 +325,241 @@
 
 ---
 
+## CLOUD-NATIVE PATTERNS: THE TWELVE-FACTOR APP
+
+### 26. Twelve-Factor App Overview
+**Q:** Walk through the 12 factors. How does each map to a .NET / Azure / Kubernetes stack?
+
+**A:**
+
+| # | Factor | Principle | .NET / Azure / K8s Implementation |
+|---|--------|-----------|-----------------------------------|
+| I | **Codebase** | One codebase per app, tracked in VCS, many deploys | One repo (or one folder in a monorepo) per service; same artifact goes to dev/test/prod |
+| II | **Dependencies** | Explicitly declare and isolate | `PackageReference` + lock files (`packages.lock.json`), no reliance on GAC or machine-installed tools; container image bundles runtime |
+| III | **Config** | Store config in the environment | `IConfiguration` env-var provider, K8s ConfigMaps/Secrets, Azure App Configuration, Key Vault references. Never in `appsettings.Production.json` committed to git |
+| IV | **Backing Services** | Treat DBs, queues, caches as attached resources | Connection strings via config; swap local SQL for Azure SQL without code change |
+| V | **Build, Release, Run** | Strictly separate stages | CI builds an immutable image (build) → image + env config = release (Helm values / tagged deployment) → K8s runs it. No editing code on the server |
+| VI | **Processes** | Stateless, share-nothing processes | No in-memory session/sticky sessions; state goes to Redis/SQL/Blob |
+| VII | **Port Binding** | Self-contained, export service via port | Kestrel listens on `ASPNETCORE_URLS`; no dependency on IIS being installed |
+| VIII | **Concurrency** | Scale out via the process model | Horizontal scaling (HPA, KEDA on queue length), separate process types (web vs. worker) |
+| IX | **Disposability** | Fast startup, graceful shutdown | `IHostApplicationLifetime`, `StopAsync` drains in-flight work, `terminationGracePeriodSeconds`, idempotent consumers so a killed process is safe |
+| X | **Dev/Prod Parity** | Keep environments as similar as possible | Docker Compose / Testcontainers with the *same* Postgres/RabbitMQ versions as prod; same IaC (Bicep/Terraform) for every env |
+| XI | **Logs** | Treat logs as event streams | Write structured logs to stdout (Serilog JSON console sink); platform ships them (Container Insights, Fluent Bit → Log Analytics/ELK). App never manages log files |
+| XII | **Admin Processes** | Run one-off tasks as one-off processes | DB migrations as a K8s `Job` / init container / pipeline step using the same image and config, not run from a developer laptop |
+
+- **Interview soundbite:** "12-factor is the contract between the app and the platform. If the app honors it, the platform (K8s, App Service, Container Apps) can scale, restart, move and replace it freely."
+
+---
+
+### 27. Beyond Twelve Factors (the "15-Factor" Extensions)
+**Q:** The original 12 factors are from 2011. What's missing for modern cloud-native systems?
+
+**A:**
+- **API First:** design the contract (OpenAPI / AsyncAPI) before the code so teams can work in parallel and generate clients/stubs.
+- **Telemetry:** metrics, traces and health beyond logs. OpenTelemetry, `/health/live` + `/health/ready` probes, RED/USE metrics.
+- **Authentication & Authorization:** security is a factor, not a bolt-on. Zero trust, mTLS between services, managed identity instead of secrets in config.
+- **Also commonly added:** health probes, graceful degradation, immutable infrastructure, GitOps.
+
+---
+
+### 28. Factor III — Config: Where Does Config Actually Live?
+**Q:** "Store config in the environment." Does that mean everything goes into environment variables?
+
+**A:**
+- **The real rule:** config that varies between deploys (URLs, credentials, feature toggles, resource handles) must be outside the build artifact. The **litmus test**: could you open-source the codebase right now without leaking credentials?
+- **Layered config in .NET:** `appsettings.json` (safe defaults) → env vars / ConfigMap → Key Vault (secrets) → command line. Later providers override earlier.
+- **Secrets:** never in ConfigMaps or env vars in plain text in git. Use Key Vault + CSI Secrets Store driver, or managed identity so there's *no* secret at all.
+- **Centralized dynamic config:** Azure App Configuration + `IOptionsMonitor<T>` for hot reload without restart (ties to Scenario 20).
+- **Anti-pattern:** `if (env == "Production")` branches in code. Config should be data, not code paths.
+
+---
+
+### 29. Factors VI & IX — Stateless Processes and Disposability
+**Q:** K8s kills your pod mid-request during a rolling deploy. What has to be true about the service for this to be safe?
+
+**A:**
+- **Stateless (VI):** no user session, upload buffers or caches that only live in this pod. Anything that must survive goes to a backing service.
+- **Graceful shutdown (IX):**
+  ```csharp
+  builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(25));
+  // SIGTERM → readiness fails → load balancer stops routing → in-flight requests finish → StopAsync on hosted services
+  ```
+- **Readiness vs. liveness:** fail readiness on shutdown so no new traffic arrives; liveness only fails when the process is truly stuck.
+- **preStop hook:** short sleep so endpoint removal propagates before the app stops accepting connections.
+- **Message consumers:** stop fetching, finish/abandon current message, don't ack until done. With at-least-once delivery + idempotent handlers, a hard kill only causes a redelivery, not data loss.
+- **Fast startup:** avoid heavy warm-up in the request path; use startup probes; consider ReadyToRun/Native AOT for scale-from-zero.
+
+---
+
+### 30. Scenario: Legacy .NET Framework App Moving to Kubernetes
+**Q:** You're containerizing an app that writes logs to `C:\logs`, stores session in-proc, reads `web.config` per environment, and runs EF migrations on startup. Which factors does it violate and how do you fix each?
+
+**A:**
+- **Logs to disk → Factor XI:** switch to stdout JSON logging; let the cluster collect. Disk in a container is ephemeral.
+- **In-proc session → Factor VI:** move session to Redis (or make it token-based/JWT). Remove sticky sessions.
+- **web.config per env → Factor III & V:** one image for all envs; inject config via env vars/App Configuration. Per-env transforms mean per-env builds, which breaks build/release/run separation.
+- **Migrations on startup → Factor XII & IX:** with 10 replicas, 10 pods race to migrate; slow startup also hurts disposability. Run migrations as a one-off K8s Job / pipeline step before rollout, and keep schema changes backward compatible (expand → migrate → contract).
+- **Prioritize:** stateless + config first (blockers for scaling), then logs, then admin processes.
+
+---
+
+## SHARED CONTRACTS ACROSS SERVICE BOUNDARIES
+
+### 31. What Is a Contract and Who Owns It?
+**Q:** Order Service publishes `OrderPlaced`; Billing, Shipping and Notifications consume it. Where should the message definition live and who owns it?
+
+**A:**
+- **Contract = the public API of the service**: HTTP request/response schemas, event/message schemas, and their semantics (meaning, ordering, delivery guarantees).
+- **Owner = the producer** (upstream). The producer's team approves changes; consumers influence it via consumer-driven contracts (Q36).
+- **DDD terms:**
+  - **Published Language:** a well-documented, shared schema intended for integration (e.g. `OrderPlaced v1`).
+  - **Open Host Service:** the producer exposes a stable protocol for many consumers instead of custom integrations.
+  - **Anti-Corruption Layer (ACL):** the consumer translates the external contract into its own domain model so upstream changes don't ripple through its code.
+  - **Conformist:** the consumer just uses the upstream model as-is (acceptable for low-value or stable integrations).
+- **Golden rule:** the contract is *not* the domain model. Never publish your internal aggregate/entity directly.
+
+---
+
+### 32. Domain Events vs. Integration Events
+**Q:** Should you publish your domain events directly to the message broker?
+
+**A:**
+- **Domain event:** internal to the bounded context, rich, can change freely (`OrderLineAdded`, carries internal types).
+- **Integration event:** public contract crossing service boundaries, minimal, versioned, stable (`OrderPlacedIntegrationEvent`).
+- **Pattern:** domain event handler maps → integration event → written to the **Outbox** in the same transaction → relayed to the broker.
+  ```csharp
+  // Internal
+  public record OrderPlaced(OrderId Id, Money Total, IReadOnlyList<OrderLine> Lines);
+
+  // Public contract (Contracts project, no domain references)
+  public record OrderPlacedV1(Guid OrderId, string CustomerId, decimal TotalAmount, string Currency, DateTimeOffset PlacedAt);
+  ```
+- **Why:** refactoring the domain shouldn't be a breaking change for five other teams.
+
+---
+
+### 33. Pattern: Shared Contracts Package (NuGet)
+**Q:** Teams want a `Company.Orders.Contracts` NuGet package shared by producer and consumers. Good or bad idea?
+
+**A:**
+- **Acceptable when it contains only contracts:** DTOs/records, enums, event names. No logic, no domain types, no third-party dependencies beyond the BCL.
+- **Rules that keep it safe:**
+  - One contracts package **per producing service**, not one giant `Company.Shared` package.
+  - SemVer: additive change = minor, breaking change = major + new message type.
+  - Consumers are **not forced to upgrade**; old and new versions must coexist on the wire.
+  - Consider a **Tolerant Reader** on the consumer side (Q37) so extra fields don't break deserialization.
+- **Anti-pattern: "shared kernel" creep.** Adding helpers, validation, base entities or EF mappings to the package creates a **distributed monolith**: one change forces every service to rebuild and redeploy in lockstep.
+- **Polyglot problem:** a NuGet package doesn't help a Java or Node consumer. Prefer schema-first (Q34) when languages differ.
+
+---
+
+### 34. Pattern: Schema-First Contracts + Schema Registry
+**Q:** How do you share message contracts across services written in different languages and enforce compatibility?
+
+**A:**
+- **Define the schema, not the class:** Avro, Protobuf or JSON Schema files are the source of truth; code is generated per language (C# records, Java classes, TS types).
+- **Schema Registry** (Confluent Schema Registry, Azure Event Hubs Schema Registry, Apicurio):
+  - Producer registers schema; message carries a schema ID instead of the full schema.
+  - Registry enforces a **compatibility mode** on every new version:
+
+| Mode | Guarantee | Allowed Changes | Upgrade Order |
+|------|-----------|-----------------|---------------|
+| **BACKWARD** | New consumers can read old data | Delete fields, add optional fields | Consumers first |
+| **FORWARD** | Old consumers can read new data | Add fields, delete optional fields | Producers first |
+| **FULL** | Both directions | Add/remove optional fields only | Any order |
+| **\*_TRANSITIVE** | Holds against *all* previous versions, not just the last | Same, stricter | Needed for replay/event sourcing |
+
+- **Documentation:** AsyncAPI for events (like OpenAPI for HTTP) → generates docs, stubs and validators.
+- **CI gate:** fail the build on breaking changes (`buf breaking` for Protobuf, registry compatibility check, `oasdiff` for OpenAPI).
+
+---
+
+### 35. Pattern: Message Envelope (CloudEvents)
+**Q:** Every team invents its own headers for message ID, type and version. How do you standardize?
+
+**A:**
+- **Separate envelope from payload.** The envelope is a cross-cutting contract shared by all services; the payload is owned by each producer.
+- **CloudEvents (CNCF spec)** is the standard envelope:
+  ```jsonc
+  {
+    "specversion": "1.0",
+    "id": "8f1c...",                       // dedupe / idempotency key
+    "source": "/services/orders",
+    "type": "com.shop.orders.order-placed.v1",
+    "subject": "order/12345",              // also a good partition key
+    "time": "2026-11-20T10:15:00Z",
+    "datacontenttype": "application/json",
+    "dataschema": "https://schemas.shop.com/orders/order-placed/1.json",
+    "traceparent": "00-4bf9...-01",        // distributed tracing extension
+    "data": { "orderId": "12345", "totalAmount": 99.90, "currency": "EUR" }
+  }
+  ```
+- **Benefits:** generic middleware (dedupe, tracing, routing, dead-lettering) works without knowing payload types; version is explicit in `type`/`dataschema`.
+- **Supported by:** Azure Event Grid natively, CloudEvents SDKs for .NET, Kafka/Service Bus bindings, Dapr.
+
+---
+
+### 36. Pattern: Consumer-Driven Contract Testing
+**Q:** How does the producer know a change won't break any of its consumers before it deploys?
+
+**A:**
+- **Consumer-driven contracts (Pact / PactNet):**
+  1. Each consumer writes a test describing the messages/fields it actually uses → generates a **pact file**.
+  2. Pacts are published to a **Pact Broker**.
+  3. Producer CI verifies its real output against every consumer's pact.
+  4. `can-i-deploy` gate blocks a release that would break a consumer in that environment.
+- **Works for async too:** message pacts verify that the producer's `OrderPlaced` contains what Billing reads.
+- **Why better than shared integration tests:** no need to spin up all services; each side tests independently; the producer learns exactly which fields are in use (and which are safe to remove).
+- **Complements, not replaces,** schema-registry compatibility checks: the registry checks *structure*, pacts check *what consumers really depend on*.
+
+---
+
+### 37. Pattern: Tolerant Reader & Versioning Messages
+**Q:** How should producers evolve a message and consumers read it so that independent deployment keeps working?
+
+**A:**
+- **Tolerant Reader (consumer side, Postel's Law):** be liberal in what you accept.
+  - Ignore unknown fields (`System.Text.Json` does by default; don't enable `UnmappedMemberHandling.Disallow` on integration events).
+  - Read only the fields you need; default missing optional fields.
+  - Don't bind to enum ordinals; handle unknown enum values gracefully.
+- **Producer-side evolution rules:**
+  - **Additive changes only** within a version: add optional fields, never rename/remove/change type/change meaning.
+  - **Breaking change → new message type** (`OrderPlaced.v2`), and **publish both v1 and v2 in parallel** until all consumers migrate, then retire v1.
+  - **Expand → migrate → contract** (parallel change): add new field alongside old, consumers switch, remove old field in a later major version.
+- **Event-sourced stores:** old events live forever, so use **upcasters** that transform v1 events into the v2 shape on read.
+- **Version location:** in the message `type` / header (preferred) or a topic per version (`orders.v2`) for large breaking changes.
+
+---
+
+### 38. Scenario: Shared Contracts Library Forces Lockstep Deploys
+**Q:** A `Company.Common` NuGet package contains DTOs, base entities, validation and logging helpers. Every change forces 12 services to update and redeploy together. How do you untangle it?
+
+**A:**
+- **Diagnosis:** this is a distributed monolith. Coupling via a shared library is just as strong as coupling via a shared database.
+- **Step 1, split by purpose:**
+  - Cross-cutting *infrastructure* (logging, telemetry, resilience) → separate, versioned platform packages that services may upgrade at their own pace (or move into a sidecar/service mesh).
+  - *Contracts* → one small package or schema set **per producer** (`Orders.Contracts`, `Payments.Contracts`).
+  - *Domain types/base entities* → copy into each service. Duplication is cheaper than coupling across boundaries.
+- **Step 2, decouple wire format from binary:** consumers deserialize JSON/Avro, not shared CLR types; producer can ship a new minor version without consumers upgrading.
+- **Step 3, guardrails:** schema registry compatibility checks + Pact verification in CI; deprecation policy (e.g. old versions supported 2 releases / 90 days).
+- **Result:** a producer can release without coordinating; consumers upgrade when they need new fields.
+
+---
+
+### 39. Scenario: Producer Must Rename a Field Used by 4 Consumers
+**Q:** `customerId` in `OrderPlaced` must become `accountId` (business rename). Four consumer teams, different release cycles. Walk through it.
+
+**A:**
+- **Never rename in place.** A rename is a delete + add = breaking.
+- **Plan (expand/contract):**
+  1. **Expand:** producer publishes both `customerId` and `accountId` (same value). Schema version 1.1, backward/forward compatible.
+  2. **Migrate:** each consumer switches to reading `accountId` on its own schedule; Pact files show who still reads `customerId`.
+  3. **Contract:** once no pact references `customerId`, remove it. If the registry mode forbids removal, ship `OrderPlaced.v2` and run v1 + v2 side by side until v1 has no subscribers.
+- **Consumers with an ACL** only change one mapping class, not their domain.
+- **Track it:** contract version metrics per consumer (which schema ID each consumer group is reading) tell you when it's safe to retire v1.
+
+---
+
 ## KEY PATTERNS SUMMARY
 
 | Pattern | Use When | Avoid When |
@@ -337,6 +572,12 @@
 | **Circuit Breaker** | external dependency risks | local calls, fast failures |
 | **Bulkhead** | prevent cascading failure | low concurrency, shared resources OK |
 | **Strangler Fig** | gradual migration from monolith | greenfield (use microservices from start) |
+| **Twelve-Factor App** | containerized / PaaS / K8s workloads that must scale and restart freely | legacy apps not yet stateless (fix state/config first) |
+| **Shared Contracts Package** | single-language org, contracts-only, one package per producer | package contains logic/domain types (distributed monolith) |
+| **Schema Registry** | polyglot services, Kafka/Event Hubs, long-lived events | few consumers, simple HTTP-only integration |
+| **CloudEvents Envelope** | many teams/brokers, generic middleware (tracing, dedupe) | single internal queue with one producer/consumer |
+| **Consumer-Driven Contracts** | many consumers, independent deploys, need safe removal of fields | public APIs with unknown consumers (use versioning instead) |
+| **Tolerant Reader** | any consumer of evolving contracts | strict validation is a security/regulatory requirement |
 
 ---
 
