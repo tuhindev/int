@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCAP-31-04 Trainer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--acc:#3b6ef5;--ok:#1f9d55;--bad:#d64545;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d26;--ink:#e6e9ef;--muted:#9aa4b2;--line:#2a3240;--acc:#6b8cff;--ok:#34c17b;--bad:#ff6b6b;--code:#0a0e14}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700}
+.overall{flex:1;min-width:260px;max-width:560px;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.tab,.ghost{padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{padding:8px 14px;border:0;background:var(--acc);color:#fff;border-radius:8px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
+nav input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
+.sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
+.obj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border:1px solid transparent;background:none;color:var(--ink);border-radius:8px;font-size:14px}
+.obj:hover{background:var(--card);border-color:var(--line)}
+.obj.on{background:var(--card);border-color:var(--acc)}
+.obj small{color:var(--muted);white-space:nowrap}
+.obj.full small{color:var(--ok)}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-height:70vh;min-width:0}
+.crumb,.muted,.qprog{color:var(--muted);font-size:13px}
+h2{margin:4px 0 12px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h4{margin:16px 0 6px}
+.checks{list-style:none;padding:0;margin:0}
+.checks label{display:flex;gap:8px;padding:3px 0;cursor:pointer}
+.checks input{margin-top:5px}
+.notes{padding-left:20px}
+.notes li{margin:6px 0}
+pre{background:var(--code);color:#e6edf3;padding:14px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.qtext{white-space:pre-wrap;font-weight:500;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.12)}
+.expl{margin-top:10px;padding:10px;border-left:3px solid var(--acc);background:rgba(59,110,245,.08);border-radius:6px;white-space:pre-wrap}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:220px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;margin-left:8px;background:rgba(31,157,85,.15);color:var(--ok)}
+.row2{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+textarea.out{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.res{margin-top:10px}
+.res pre{margin-top:6px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PCAP-31-04 Trainer</div>
+  <div class="overall"><div id="overallText"></div><div class="bar"><div id="overallBar"></div></div></div>
+  <div class="tabs"><button id="tabLearn" class="tab active">Learn</button><button id="tabQuiz" class="tab">Practice quiz</button><button id="tabCode" class="tab">Coding lab</button><button id="tabReset" class="ghost">Reset</button></div>
+</header>
+<div class="layout">
+  <nav><input id="search" type="search" placeholder="Search objectives"><div id="nav"></div></nav>
+  <main>
+    <section id="learnView"></section>
+    <section id="quizView" hidden><div id="qSetup"></div><div id="qRun"></div></section>
+    <section id="codeView" hidden></section>
+  </main>
+</div>
+<script>
+const SECTIONS=[{"n": 1, "title": "Modules and Packages", "weight": 12}, {"n": 2, "title": "Exceptions", "weight": 12}, {"n": 3, "title": "Strings", "weight": 9.5}, {"n": 4, "title": "Object-Oriented Programming", "weight": 28.5}, {"n": 5, "title": "Advanced Python Constructs and I/O", "weight": 24}, {"n": 6, "title": "Testing, Debugging, Collaborative Development, and AI Assistance", "weight": 14}];
+const OBJ=[{"id": "1.1", "s": 1, "t": "Import statements, namespaces and module search paths", "items": "Apply import statements and namespace rules|Inspect module contents and resolve the module search path", "notes": ["import math binds the name math in the current namespace. from math import sqrt binds only sqrt.", "Python searches the module search path (sys.path) in order. Use dir(module) to list names and module.__name__ for the name."], "code": "import math as m\nfrom math import sqrt\nprint(m.__name__, sqrt(9))   # math 3.0\nprint('pi' in dir(m))       # True", "qs": [{"q": "Which statement binds only sqrt into the current namespace?", "o": ["import math.sqrt", "from math import sqrt", "import sqrt from math", "math = sqrt"], "a": 1, "x": "from module import name binds just that name."}, {"q": "How does Python search for a module?", "o": ["Only in the standard library", "Only in site-packages", "In the order of the module search path (sys.path)", "Through the Windows registry"], "a": 2, "x": "sys.path is searched in order, and the first match wins."}]}, {"id": "1.2", "s": 1, "t": "User-defined modules and packages", "items": "Create and use user-defined modules|Create and organize regular and nested packages", "notes": ["A module is a .py file. Import it by its name without the .py extension.", "A regular package is a folder with an __init__.py file. Packages can contain other packages.", "Use dots to reach nested modules, for example from shop.utils import price."], "code": "# shop/__init__.py   (can be empty)\n# shop/utils.py     def price(x): return x * 2\n# main.py\nfrom shop.utils import price\nprint(price(4))   # 8", "qs": [{"q": "Which file makes a folder a regular package?", "o": ["__main__.py", "__init__.py", "setup.py", "module.py"], "a": 1, "x": "__init__.py marks a regular package. __main__.py runs a package as a script."}, {"q": "The file utils.py is inside the shop folder. Which import is correct?", "o": ["import shop/utils.py", "from shop import utils", "import shop.utils.py", "include shop.utils"], "a": 1, "x": "Use module-style names with dots and no file extension."}]}, {"id": "1.3", "s": 1, "t": "External packages and project dependencies", "items": "Install and manage external packages with pip|Record and restore project dependencies", "notes": ["pip install name installs a package from PyPI. pip uninstall removes it.", "pip freeze > requirements.txt records the installed versions. pip install -r requirements.txt restores them.", "A virtual environment (python -m venv .venv) keeps each project's packages separate."], "code": "python -m venv .venv\n# activate it, then:\npip install requests\npip freeze > requirements.txt", "qs": [{"q": "Which command records installed package versions for a project?", "o": ["pip list --all-files", "pip freeze > requirements.txt", "pip save", "pip sync --write"], "a": 1, "x": "pip freeze prints the pinned list, and the redirect saves it to a file."}, {"q": "Why use a virtual environment?", "o": ["It makes Python faster", "It keeps each project's packages separate", "It replaces pip", "The standard library needs it"], "a": 1, "x": "Each environment has its own installed packages."}]}, {"id": "2.1", "s": 2, "t": "Exception handling flow, objects and hierarchy", "items": "Handle exception types and inspect exception objects|Control flow with else and finally|Understand the exception hierarchy|Raise and propagate exceptions", "notes": ["except runs when a matching exception happens. else runs only when nothing was raised. finally always runs.", "The exception object gives details: str(e) gives the message and e.args gives the arguments.", "Exceptions form a hierarchy. ZeroDivisionError inherits from ArithmeticError. Put specific except clauses before general ones."], "code": "try:\n    x = 1 / 0\nexcept ZeroDivisionError as e:\n    print('error:', e)\nelse:\n    print('ok')\nfinally:\n    print('done')\n# error: division by zero\n# done", "qs": [{"q": "In try/except/else/finally, which block runs only when no exception happened?", "o": ["except", "else", "finally", "raise"], "a": 1, "x": "else runs only if the try block finished without an exception."}, {"q": "Which class is a parent of ZeroDivisionError?", "o": ["ValueError", "ArithmeticError", "KeyError", "LookupError"], "a": 1, "x": "ZeroDivisionError inherits from ArithmeticError."}]}, {"id": "2.2", "s": 2, "t": "Custom exception classes", "items": "Define custom exception classes|Integrate them with exception handling", "notes": ["A custom exception subclasses Exception or a more specific built-in exception.", "Pass a message to super().__init__ and store extra data as attributes."], "code": "class AppError(Exception):\n    def __init__(self, code):\n        super().__init__(f'code {code}')\n        self.code = code\ntry:\n    raise AppError(404)\nexcept AppError as e:\n    print(e, e.code)   # code 404 404", "qs": [{"q": "What should a custom exception class inherit from?", "o": ["object", "Exception", "str", "type"], "a": 1, "x": "Custom exceptions should derive from Exception so except clauses can catch them."}, {"q": "What does this print?\nclass E(Exception): pass\ntry:\n    raise E('x')\nexcept E as e:\n    print(e)", "o": ["E", "x", "<E object>", "Error"], "a": 1, "x": "str(e) gives the message that was passed to E."}]}, {"id": "3.1", "s": 3, "t": "Unicode code points and encoding", "items": "Work with Unicode code points|Encode and decode text with UTF-8", "notes": ["A code point is the number of a character. ord('A') is 65. chr(65) gives 'A' back.", "A str holds characters. bytes hold encoded data. encode() turns str into bytes. decode() goes the other way.", "UTF-8 uses 1 to 4 bytes per character. Plain ASCII letters use 1 byte each."], "code": "print(ord('A'))                     # 65\nprint(ord('é'), len('é'))          # 233 1\nprint(len('é'.encode('utf-8')))    # 2", "qs": [{"q": "What does ord('A') return?", "o": ["'A'", "65", "1", "0x41 as text"], "a": 1, "x": "ord() returns the code point as an int. 'A' is code point 65."}, {"q": "How many bytes does 'é' take in UTF-8?", "o": ["1", "2", "3", "4"], "a": 1, "x": "é is above ASCII, so UTF-8 uses two bytes for it."}]}, {"id": "3.2", "s": 3, "t": "String immutability, comparison, validation and search", "items": "Explain string immutability and comparison behavior|Validate string content with is...() methods|Search and order string values", "notes": ["Strings cannot change. upper() returns a new string and leaves the original alone.", "Comparison uses code points. '10' < '9' is True because '1' comes before '9'.", "find() returns -1 when nothing is found. index() raises ValueError. isdigit() returns False for an empty string."], "code": "s = 'abc'\nprint(s.upper(), s)           # ABC abc\nprint('123'.isdigit(), 'abc1'.isalpha())   # True False\nprint('10' < '9', 'hello'.find('z'))       # True -1", "qs": [{"q": "What does print('abc'.upper(), 'abc') show?", "o": ["ABC ABC", "ABC abc", "abc ABC", "An error"], "a": 1, "x": "upper() returns a new string. The original 'abc' is unchanged."}, {"q": "What does '10' < '9' evaluate to?", "o": ["True", "False", "An error", "10"], "a": 0, "x": "Strings compare character by character. '1' is less than '9'."}]}, {"id": "4.1", "s": 4, "t": "Principles of object-oriented programming and class components", "items": "Explain the fundamental principles of object-oriented programming|Identify class components and object relationships in Python code", "notes": ["A class is a blueprint. An object is an instance built from that blueprint.", "Core ideas: encapsulation (keep data and behavior together), inheritance (reuse a parent), polymorphism (same method name, different behavior), abstraction (hide detail).", "A class has attributes (data), methods (functions inside the class) and usually an __init__ constructor."], "code": "class Dog:\n    species = 'canine'\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return self.name + ' says woof'\nprint(Dog('Rex').speak())   # Rex says woof", "qs": [{"q": "What is an object in Python?", "o": ["A blueprint for a class", "An instance created from a class", "A type of loop", "A module name"], "a": 1, "x": "A class is the blueprint. Each object created from it is an instance."}, {"q": "Which principle lets a child class reuse a parent's methods?", "o": ["Encapsulation", "Inheritance", "Abstraction", "Iteration"], "a": 1, "x": "Inheritance passes the parent's methods and attributes down to the child."}]}, {"id": "4.2", "s": 4, "t": "Instance and class variables, namespaces and name mangling", "items": "Create and use instance and class variables|Inspect namespaces and apply name mangling", "notes": ["Instance variables live in each object's namespace. Class variables are shared by all instances.", "Assigning self.x creates an instance variable. It does not change a class variable with the same name.", "A name with two leading underscores, such as __secret, is mangled to _ClassName__secret."], "code": "class C:\n    count = 0\n    def __init__(self):\n        self.count = 5\n        self.__secret = 9\nobj = C()\nprint(C.count, obj.count)     # 0 5\nprint(obj._C__secret)         # 9", "qs": [{"q": "A class sets count = 0. An instance then does self.count = 5. What does C.count show?", "o": ["5", "0", "None", "An error"], "a": 1, "x": "self.count creates an instance variable. The class variable stays 0."}, {"q": "What is the mangled name of __secret inside class Box?", "o": ["__secret", "_Box__secret", "Box.__secret", "secret_Box"], "a": 1, "x": "Python inserts the class name, giving _Box__secret."}]}, {"id": "4.3", "s": 4, "t": "Defining and invoking instance methods", "items": "Define instance methods that take self|Invoke instance methods on objects", "notes": ["An instance method takes self as its first parameter. Python passes the object in for you.", "obj.method() is the same as Class.method(obj).", "An instance method can read and change the object's attributes."], "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def inc(self, by=1):\n        self.n += by\n        return self.n\nc = Counter()\nprint(c.inc(), c.inc(5))   # 1 6", "qs": [{"q": "What is the conventional first parameter of an instance method?", "o": ["cls", "self", "this", "obj"], "a": 1, "x": "self is the convention. cls is for class methods."}, {"q": "Which two calls are equivalent if c is a Counter?", "o": ["c.inc() and Counter.inc(c)", "c.inc() and Counter.inc()", "c.inc and c()", "inc(c) and c.inc"], "a": 0, "x": "Calling through the instance passes the instance as self."}]}, {"id": "4.4", "s": 4, "t": "Introspection and class metadata", "items": "Inspect objects and classes using introspection|Discover class metadata and inheritance information", "notes": ["type(), isinstance(), dir(), vars() and hasattr() help you inspect objects at run time.", "Class metadata: __name__ gives the name, __bases__ gives direct parents, __mro__ gives the full lookup order, __doc__ gives the docstring.", "issubclass(B, A) is True when B inherits from A, directly or through other classes."], "code": "class A: pass\nclass B(A): pass\nprint(B.__name__, B.__bases__[0].__name__)   # B A\nprint(issubclass(B, A), isinstance(B(), A))   # True True", "qs": [{"q": "Which attribute lists the direct base classes of a class?", "o": ["__mro__", "__bases__", "__parents__", "__supers__"], "a": 1, "x": "__bases__ is a tuple of direct parents. __mro__ is the full lookup order."}, {"q": "What does issubclass(B, A) return when B inherits from A?", "o": ["True", "False", "None", "An error"], "a": 0, "x": "It returns True for direct and indirect subclasses."}]}, {"id": "4.5", "s": 4, "t": "Single and multiple inheritance, MRO and polymorphism", "items": "Build class hierarchies using single inheritance|Apply multiple inheritance and resolve diamond hierarchies|Use type and identity checks in polymorphic code", "notes": ["Single inheritance: class Child(Parent). Use super() to call the parent's version of a method.", "Multiple inheritance: class C(A, B). Python follows the method resolution order (MRO) to pick a method.", "In a diamond, each class appears once in the MRO. type(x) is T excludes subclasses; isinstance(x, T) includes them."], "code": "class A:\n    def who(self): return 'A'\nclass B(A):\n    def who(self): return 'B'\nclass C(A):\n    def who(self): return 'C'\nclass D(B, C): pass\nprint(D().who())                          # B\nprint([k.__name__ for k in D.__mro__])    # ['D', 'B', 'C', 'A', 'object']", "qs": [{"q": "In the diamond above, which who() runs for D()?", "o": ["A", "B", "C", "D"], "a": 1, "x": "B comes before C in D's MRO, so B's who() is found first."}, {"q": "Which check also accepts subclass instances?", "o": ["type(x) is T", "isinstance(x, T)", "x.__class__ == T", "type(x) == T"], "a": 1, "x": "isinstance() follows the inheritance chain. The other three compare exact types."}]}, {"id": "4.6", "s": 4, "t": "Construction and initialization patterns", "items": "Construct and initialize class instances|Use flexible and safe initialization patterns", "notes": ["__new__ creates the object. __init__ sets it up. Most code only writes __init__.", "Mutable default arguments are created once and shared. Use None as the default and build the list inside __init__.", "Validate arguments early and raise ValueError for bad input."], "code": "class Bag:\n    def __init__(self, items=None):\n        self.items = [] if items is None else items\nprint(Bag().items, Bag([1]).items)   # [] [1]", "qs": [{"q": "Why avoid def __init__(self, items=[])?", "o": ["It is a syntax error", "The default list is shared by every instance", "It makes the class immutable", "It disables __init__"], "a": 1, "x": "The default object is created once. Every instance that uses it shares the same list."}, {"q": "Which method creates the object before __init__ runs?", "o": ["__call__", "__new__", "__init__", "__del__"], "a": 1, "x": "__new__ allocates the instance. __init__ then initializes it."}]}, {"id": "5.1", "s": 5, "t": "Comprehensions and nested comprehensions", "items": "Build and filter data using comprehensions|Construct and interpret nested comprehensions", "notes": ["[expr for x in seq if cond] builds a list. Braces build a set or a dict comprehension.", "Nested comprehensions read like nested loops from left to right: [x for row in m for x in row]."], "code": "print([x * x for x in range(5) if x % 2 == 0])     # [0, 4, 16]\nprint([x for row in [[1, 2], [3]] for x in row])   # [1, 2, 3]", "qs": [{"q": "What does [x * 2 for x in range(4) if x > 1] produce?", "o": ["[0, 2, 4, 6]", "[4, 6]", "[2, 3]", "[4]"], "a": 1, "x": "x is 2 or 3, so the values are 4 and 6."}, {"q": "In [x for row in m for x in row], which loop is the outer loop?", "o": ["x", "row", "Both are equal", "m"], "a": 1, "x": "The first for clause is the outer loop, so row is the outer variable."}]}, {"id": "5.2", "s": 5, "t": "Structural pattern matching and loop else", "items": "Perform structural pattern matching with match-case|Use else clauses with loops", "notes": ["match checks the subject against each case in order and runs the first match. case _ is a wildcard that matches anything.", "A loop's else block runs only when the loop ends without break."], "code": "def kind(v):\n    match v:\n        case 0:\n            return 'zero'\n        case [x, y]:\n            return f'pair {x},{y}'\n        case _:\n            return 'other'\nprint(kind(0), kind([1, 2]))   # zero pair 1,2\nfor n in [1, 3]:\n    if n == 2:\n        break\nelse:\n    print('no break')      # no break", "qs": [{"q": "What does case _ do in a match statement?", "o": ["Matches only None", "Matches anything as a wildcard", "Raises an error", "Matches only strings"], "a": 1, "x": "An underscore pattern matches any value."}, {"q": "When does a for loop's else block run?", "o": ["Every time", "Only if the loop ended without break", "Only if break was used", "Only on errors"], "a": 1, "x": "else runs when the loop finishes normally, with no break."}]}, {"id": "5.3", "s": 5, "t": "Lambda functions, map(), filter() and closures", "items": "Define and use lambda functions|Transform and filter iterable data with map() and filter()|Define and use closures", "notes": ["lambda args: expr makes a small anonymous function with one expression.", "map(f, seq) applies f to each item. filter(f, seq) keeps items where f is True. Both return iterators, so wrap them in list() to see values.", "A closure is an inner function that remembers variables from its enclosing function."], "code": "print(list(map(lambda x: x * 2, [1, 2, 3])))   # [2, 4, 6]\nprint(list(filter(lambda x: x > 1, [1, 2, 3])))  # [2, 3]\ndef make_adder(n):\n    return lambda x: x + n\nprint(make_adder(5)(2))                         # 7", "qs": [{"q": "What does list(map(lambda x: x + 1, [1, 2])) give?", "o": ["[1, 2]", "[2, 3]", "[1, 2, 1]", "A map object"], "a": 1, "x": "list() forces the iterator, so each item is increased by one."}, {"q": "What is a closure?", "o": ["A function that closes files", "An inner function that remembers names from its enclosing scope", "A class with no methods", "A loop that never ends"], "a": 1, "x": "The inner function keeps access to the outer variables even after the outer function returns."}]}, {"id": "5.4", "s": 5, "t": "I/O modes, text versus binary files and pathlib", "items": "Explain Python input/output terminology and modes|Perform text and binary file operations safely|Navigate and manipulate the filesystem using pathlib", "notes": ["Text mode ('r', 'w') reads and writes str with an encoding. Binary mode ('rb', 'wb') reads and writes bytes with no decoding.", "pathlib.Path joins parts with /. Useful attributes: name, stem, suffix, parent and parts.", "Use with when opening files so they close even after an error."], "code": "from pathlib import Path\np = Path('data') / 'report.final.txt'\nprint(p.name, p.stem, p.suffix)   # report.final.txt report.final .txt\nprint(p.parent.name)               # data", "qs": [{"q": "Which mode reads raw bytes from a file?", "o": ["'r'", "'rb'", "'w'", "'a'"], "a": 1, "x": "The b flag means binary, so reads return bytes."}, {"q": "For Path('a/b/notes.tar.gz'), what is .suffix?", "o": [".gz", ".tar", ".tar.gz", "notes"], "a": 0, "x": ".suffix gives only the last extension, .gz."}]}, {"id": "6.1", "s": 6, "t": "Unit testing concepts, assertions and debugging", "items": "Apply unit testing concepts using test cases and assertions|Debug Python programs and identify the causes of defects", "notes": ["assert condition, message raises AssertionError when the condition is False.", "unittest.TestCase methods named test_* run automatically. Use self.assertEqual(actual, expected).", "Read a traceback from the bottom: the last line names the exception, and the lines above show where it happened. Use pdb or breakpoint() to step through."], "code": "def add(a, b):\n    return a + b\nassert add(2, 2) == 4, 'math broke'\ntry:\n    assert add(1, 1) == 3, 'wrong sum'\nexcept AssertionError as e:\n    print(e)   # wrong sum", "qs": [{"q": "What does an assert statement raise when its condition is False?", "o": ["ValueError", "AssertionError", "TypeError", "NameError"], "a": 1, "x": "A failed assert raises AssertionError, optionally with the message."}, {"q": "Where should you start reading a traceback to find the exception type?", "o": ["The top line", "The bottom line", "The middle", "It is not shown"], "a": 1, "x": "The last line names the exception type and message."}]}, {"id": "6.2", "s": 6, "t": "Shared repositories, reviews and collaborative workflows", "items": "Coordinate development work using shared repositories and version control|Communicate, review and validate changes in collaborative workflows", "notes": ["A repository holds code and its history. Branches let people work in parallel.", "Review (pull or merge request) happens before a change joins the main branch. Continuous integration (CI) runs tests on each change.", "Small, focused commits make reviews faster and easier to undo."], "code": "git checkout -b fix/parser\n# edit, test, then:\ngit commit -am 'fix parser edge case'\ngit push -u origin fix/parser   # open a review", "qs": [{"q": "What does CI usually do on each change?", "o": ["Deletes old branches", "Runs tests and checks automatically", "Publishes to PyPI every time", "Writes the docs"], "a": 1, "x": "Continuous integration runs the automated checks on every change."}, {"q": "Why do teams use branches?", "o": ["To hide code", "To work on changes in parallel without breaking the main line", "To reduce file size", "To skip reviews"], "a": 1, "x": "Branches isolate work until it is reviewed and merged."}]}, {"id": "6.3", "s": 6, "t": "AI-assisted coding and responsible use", "items": "Use AI-assisted tools to generate and improve Python code|Validate and use AI-generated Python code responsibly", "notes": ["AI tools can draft code, tests and explanations. Treat the output as a draft, not as proof.", "Run and test AI-generated code before you trust it. Check that every import and function really exists.", "Do not paste secrets, credentials or private data into a tool your policy does not allow."], "code": "# AI suggested: import jsonlib\n# Check first:\nimport importlib.util\nprint(importlib.util.find_spec('jsonlib') is not None)   # False -> the suggestion is wrong", "qs": [{"q": "What is the right first step with AI-generated code?", "o": ["Merge it at once", "Run tests and review it before use", "Assume it is freely licensed", "Skip reading it"], "a": 1, "x": "Testing and review come before use."}, {"q": "An AI suggests an import that does not exist. What should you do?", "o": ["Keep it, since AI is usually right", "Remove or fix it after checking the real library", "Rename the module", "Ignore the error"], "a": 1, "x": "Verify against the real library and correct the code."}]}];
+// Spread the correct answers across A-D so the position is not a clue (fixed rotation, same every load)
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{
+  const n=q.o.length, r=(parseInt(o.id.replace(".",""),10)+i*3)%n;
+  q.o=q.o.slice(r).concat(q.o.slice(0,r));
+  q.a=(q.a-r+n)%n;
+}));
+const QMAP={};
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{QMAP[o.id+"-"+i]=Object.assign({},q,{id:o.id,sec:o.s})}));
+const QTOTAL=Object.keys(QMAP).length;
+const KEY="pcap-trainer-v1";
+let prog=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!prog||typeof prog!=="object")prog={};
+prog.items=prog.items||{};
+prog.qa=prog.qa||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const itemsOf=o=>o.items.split("|");
+const objDone=o=>itemsOf(o).filter((_,i)=>prog.items[o.id+"-"+i]).length;
+const verdict=ok=>ok?"<b>Correct.</b> ":"<b>Not quite.</b> ";
+let cur="1.1";
+let Q=null;
+
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+function updateTop(){
+  let t=0,d=0;
+  OBJ.forEach(o=>{t+=itemsOf(o).length;d+=objDone(o)});
+  const vals=Object.values(prog.qa), right=vals.filter(v=>v.ok).length;
+  $("overallText").textContent="Checklist "+d+"/"+t+" ("+Math.round(100*d/t)+"%)  ·  Questions answered "+vals.length+"/"+QTOTAL+", correct "+right;
+  $("overallBar").style.width=(100*d/t)+"%";
+}
+
+function renderNav(){
+  const q=$("search").value.trim().toLowerCase();
+  let h="";
+  SECTIONS.forEach(s=>{
+    const list=OBJ.filter(o=>o.s===s.n&&(!q||(o.id+" "+o.t).toLowerCase().includes(q)));
+    if(!list.length)return;
+    h+='<div class="sec">Section '+s.n+' · '+s.weight+'% of exam</div>';
+    list.forEach(o=>{
+      const d=objDone(o), t=itemsOf(o).length;
+      h+='<button class="obj'+(o.id===cur?' on':'')+(d===t?' full':'')+'" data-id="'+o.id+'"><span>'+o.id+'  '+esc(o.t)+'</span><small>'+d+'/'+t+'</small></button>';
+    });
+  });
+  $("nav").innerHTML=h;
+}
+
+function qHtml(o,i){
+  const key=o.id+"-"+i, q=o.qs[i], st=prog.qa[key];
+  let h='<div class="qbox" data-q="'+key+'"><div class="qtext">'+esc(q.q)+'</div>';
+  q.o.forEach((x,k)=>{
+    let c="opt";
+    if(st){if(k===q.a)c+=" right";else if(k===st.p)c+=" wrong"}
+    h+='<button class="'+c+'" data-i="'+k+'"'+(st?' disabled':'')+'>'+esc(x)+'</button>';
+  });
+  h+='<div class="expl"'+(st?'':' hidden')+'>'+(st?verdict(st.ok)+esc(q.x):'')+'</div></div>';
+  return h;
+}
+
+function renderLearn(){
+  const o=OBJ.find(x=>x.id===cur), s=SECTIONS.find(x=>x.n===o.s);
+  let h='<div class="crumb">Section '+s.n+' · '+esc(s.title)+' · '+s.weight+'% of exam</div>';
+  h+='<h2>Objective '+o.id+': '+esc(o.t)+'</h2>';
+  h+='<h3>Syllabus checklist</h3><ul class="checks">';
+  itemsOf(o).forEach((t,i)=>{
+    const k=o.id+"-"+i;
+    h+='<li><label><input type="checkbox" data-k="'+k+'"'+(prog.items[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>';
+  });
+  h+='</ul><h3>Key ideas</h3><ul class="notes">'+o.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+  if(o.code)h+='<h3>Code example</h3><pre>'+esc(o.code)+'</pre>';
+  h+='<h3>Practice</h3>'+o.qs.map((q,i)=>qHtml(o,i)).join('');
+  $("learnView").innerHTML=h;
+}
+
+function renderSetup(){
+  $("qSetup").innerHTML='<h2>Practice quiz</h2>'+
+  '<p class="muted">Random questions from the syllabus. Each answer is checked right away. Quiz scores are not saved.</p>'+
+  '<div class="row"><label>Section<select id="qSec"><option value="0">All sections</option>'+
+  SECTIONS.map(s=>'<option value="'+s.n+'">'+s.n+'. '+esc(s.title)+'</option>').join('')+
+  '</select></label><label>Questions<select id="qCount"><option value="10">10</option><option value="20" selected>20</option><option value="999">All</option></select></label>'+
+  '<button id="qStart" class="primary">Start</button></div>';
+}
+
+function startQuiz(){
+  const sec=+$("qSec").value, n=+$("qCount").value;
+  const keys=Object.keys(QMAP).filter(k=>!sec||QMAP[k].sec===sec);
+  Q={list:shuffle(keys).slice(0,n),i:0,score:0,miss:[]};
+  showQ();
+}
+
+function showQ(){
+  const r=$("qRun");
+  if(Q.i>=Q.list.length){
+    r.innerHTML='<div class="result"><h3>Score: '+Q.score+' / '+Q.list.length+' ('+Math.round(100*Q.score/Q.list.length)+'%)</h3>'+
+      (Q.miss.length
+        ?'<h4>Missed questions</h4>'+Q.miss.map(k=>{const q=QMAP[k];return '<div class="qbox"><div class="qtext">'+esc(q.q)+'</div><div class="expl"><b>Answer:</b> '+esc(q.o[q.a])+'<br>'+esc(q.x)+'</div></div>'}).join('')
+        :'<p>No misses.</p>')+'</div>';
+    return;
+  }
+  const q=QMAP[Q.list[Q.i]];
+  let h='<div class="qprog">Question '+(Q.i+1)+' of '+Q.list.length+' · Section '+q.sec+' · Objective '+q.id+'</div>';
+  h+='<div class="qbox"><div class="qtext">'+esc(q.q)+'</div>';
+  shuffle(q.o.map((_,k)=>k)).forEach(k=>{h+='<button class="opt" data-i="'+k+'">'+esc(q.o[k])+'</button>'});
+  h+='<div class="expl" hidden></div></div>';
+  r.innerHTML=h;
+}
+
+function show(v){
+  $("learnView").hidden=v!=="learn";
+  $("quizView").hidden=v!=="quiz";
+  $("tabLearn").classList.toggle("active",v==="learn");
+  $("tabQuiz").classList.toggle("active",v==="quiz");
+  $("codeView").hidden=v!=="code";
+  $("tabCode").classList.toggle("active",v==="code");
+}
+
+$("nav").onclick=e=>{
+  const b=e.target.closest(".obj");
+  if(!b)return;
+  cur=b.dataset.id;
+  renderNav(); renderLearn(); show("learn");
+  window.scrollTo(0,0);
+};
+
+$("learnView").onclick=e=>{
+  const cb=e.target.closest('input[type="checkbox"]');
+  if(cb){
+    prog.items[cb.dataset.k]=cb.checked;
+    save(); renderNav(); updateTop();
+    return;
+  }
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled)return;
+  const box=b.closest(".qbox"), key=box.dataset.q, q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  prog.qa[key]={p:pick,ok:ok};
+  save();
+  box.querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=box.querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  updateTop();
+};
+
+$("quizView").onclick=e=>{
+  if(e.target.closest("#qStart")){startQuiz();return}
+  if(e.target.closest("#qNext")){Q.i++;showQ();return}
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled||!Q)return;
+  const key=Q.list[Q.i], q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  if(ok)Q.score++;else Q.miss.push(key);
+  $("qRun").querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=$("qRun").querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  ex.insertAdjacentHTML("afterend",'<button id="qNext" class="primary">'+(Q.i+1<Q.list.length?'Next':'See score')+'</button>');
+};
+
+/*CH_START*/
+const CHALLENGES=[{"id": "C1", "obj": "1.1", "sec": 1, "t": "Import names", "task": "Run: import math as m, then from math import sqrt as root. Print m.__name__. Then print root(16). Then print whether 'pi' is in dir(m).", "hint": "root(16) is a float.", "expected": "math\n4.0\nTrue"}, {"id": "C2", "obj": "1.2", "sec": 1, "t": "A module built at run time", "task": "Create a module object named calc with types.ModuleType. Execute this source inside it: def add(a, b): return a + b. Then print mod.add(2, 3) and mod.__name__ on one line, separated by a space.", "hint": "exec(source, module.__dict__) fills the module.", "expected": "5 calc"}, {"id": "C3", "obj": "2.1", "sec": 2, "t": "else and finally order", "task": "Define check(n) that does r = 10 / n in a try block. On ZeroDivisionError, print zero. In the else block print result followed by r. In the finally block print done. Call check(2), then check(0).", "hint": "else runs only when try had no exception. finally runs in both cases.", "expected": "result 5.0\ndone\nzero\ndone"}, {"id": "C4", "obj": "2.2", "sec": 2, "t": "Custom exception", "task": "Define AppError(Exception) with __init__(self, code) that calls super().__init__ with the text code <code> and stores self.code. Raise AppError(404) inside try and catch it. Print str(e), then e.code, then isinstance(e, Exception).", "hint": "str(e) gives the message passed to super().__init__.", "expected": "code 404\n404\nTrue"}, {"id": "C5", "obj": "3.1", "sec": 3, "t": "Code points and bytes", "task": "Print ord('A'), then chr(97), then the number of bytes in 'é'.encode('utf-8'). Put each value on its own line.", "hint": "chr is the reverse of ord. é takes two bytes in UTF-8.", "expected": "65\na\n2"}, {"id": "C6", "obj": "3.2", "sec": 3, "t": "String checks and search", "task": "Let s = 'abc'. Print s.upper(), then s (the original). Then print '123'.isdigit(), then 'abc1'.isalpha(), then '10' < '9', then 'hello'.find('z'). One value per line.", "hint": "find returns -1 when the text is not found.", "expected": "ABC\nabc\nTrue\nFalse\nTrue\n-1"}, {"id": "C7", "obj": "4.1", "sec": 4, "t": "A simple class", "task": "Define class Dog with class attribute species = 'canine', and __init__(self, name) that stores name. Add speak(self) that returns the name followed by ' says woof'. Print Dog('Rex').speak(), then Dog.species.", "hint": "Class attributes are written at class level, not in __init__.", "expected": "Rex says woof\ncanine"}, {"id": "C8", "obj": "4.5", "sec": 4, "t": "Diamond inheritance and MRO", "task": "Define A with who() returning 'A'. Define B(A) and C(A), each with who() returning its own letter. Define D(B, C) with no body. Print D().who(), then the list of class names in D.__mro__.", "hint": "Check the MRO order: D, B, C, A, object.", "expected": "B\n['D', 'B', 'C', 'A', 'object']"}, {"id": "C9", "obj": "5.1", "sec": 5, "t": "Comprehensions", "task": "Print a list of squares of the even numbers in range(6). Then print the flat list from [[1, 2], [3, 4]] using a nested comprehension. Then print a dict mapping k to k*k for k in range(3).", "hint": "Dict comprehensions use braces with key: value.", "expected": "[0, 4, 16]\n[1, 2, 3, 4]\n{0: 0, 1: 1, 2: 4}"}, {"id": "C10", "obj": "5.3", "sec": 5, "t": "Lambda, map, filter and closure", "task": "Print list(map(lambda x: x * 2, [1, 2, 3])). Print list(filter(lambda x: x > 1, [1, 2, 3])). Define make_adder(n) returning a lambda that adds n. Print make_adder(5)(2).", "hint": "The inner lambda keeps n from make_adder.", "expected": "[2, 4, 6]\n[2, 3]\n7"}, {"id": "C11", "obj": "5.4", "sec": 5, "t": "Paths with pathlib", "task": "Build p = Path('data') / 'report.final.txt' using pathlib.Path. Print p.name, then p.stem, then p.suffix, then p.parent.name. One value per line.", "hint": "suffix is only the last extension.", "expected": "report.final.txt\nreport.final\n.txt\ndata"}, {"id": "C12", "obj": "6.1", "sec": 6, "t": "Assertions", "task": "Define add(a, b). Inside try, run assert add(1, 1) == 3, 'wrong sum'. On AssertionError, print the exception text. Then print add(2, 2).", "hint": "str(e) is the assert message.", "expected": "wrong sum\n4"}];
+/*CH_END*/
+const norm=s=>String(s).replace(/\r\n?/g,"\n").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/^\n+|\n+$/g,"");
+
+function renderCode(){
+  let h='<h2>Coding lab</h2>'+
+  '<p class="muted">Write the code on your own machine and run it. Paste the output here. The check compares the output only, not your code. Trailing spaces and blank lines at the ends are ignored. Python 3.11+ is assumed.</p>';
+  let sec=0;
+  CHALLENGES.forEach(c=>{
+    if(c.sec!==sec){
+      sec=c.sec;
+      h+='<h3>Section '+sec+': '+esc(SECTIONS.find(s=>s.n===sec).title)+'</h3>';
+    }
+    const st=prog.code&&prog.code[c.id];
+    h+='<div class="qbox" data-c="'+c.id+'"><div class="qtext">'+esc(c.id)+'  ·  Objective '+esc(c.obj)+(st&&st.ok?'<span class="tag">passed</span>':'')+'</div>'+
+    '<div>'+esc(c.task)+'</div>'+
+    (c.hint?'<div class="muted">Hint: '+esc(c.hint)+'</div>':'')+
+    '<textarea class="out" rows="6" placeholder="Paste your output here"></textarea>'+
+    '<div class="row2"><button class="primary chk">Check output</button><button class="ghost reveal" hidden>Show expected output</button></div>'+
+    '<div class="res"></div></div>';
+  });
+  $("codeView").innerHTML=h;
+}
+
+$("codeView").onclick=e=>{
+  const box=e.target.closest(".qbox");
+  if(!box)return;
+  const c=CHALLENGES.find(x=>x.id===box.dataset.c);
+  if(e.target.closest(".reveal")){
+    box.querySelector(".res").innerHTML='<b>Expected output:</b><pre>'+esc(c.expected)+'</pre>';
+    return;
+  }
+  if(!e.target.closest(".chk"))return;
+  const mine=norm(box.querySelector(".out").value), want=norm(c.expected);
+  const ok=mine===want;
+  prog.code=prog.code||{};
+  prog.code[c.id]={ok:ok||!!(prog.code[c.id]&&prog.code[c.id].ok)};
+  save();
+  let msg;
+  if(ok){
+    msg='<b>Correct.</b> Your output matches the expected output.';
+  }else{
+    const a=mine.split("\n"), b=want.split("\n");
+    let i=0;
+    while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+    const exp=b[i]===undefined?"(no more lines)":b[i];
+    const got=a[i]===undefined?"(no more lines)":a[i];
+    msg='<b>Not matching.</b> First difference is at line '+(i+1)+'.<br>Expected: <code>'+esc(exp)+'</code><br>Yours: <code>'+esc(got)+'</code>';
+    box.querySelector(".reveal").hidden=false;
+  }
+  box.querySelector(".res").innerHTML=msg;
+  if(ok&&!box.querySelector(".tag")){
+    box.querySelector(".qtext").insertAdjacentHTML("beforeend",'<span class="tag">passed</span>');
+  }
+};
+
+$("tabCode").onclick=()=>show("code");
+$("search").oninput=renderNav;
+$("tabLearn").onclick=()=>show("learn");
+$("tabQuiz").onclick=()=>show("quiz");
+$("tabReset").onclick=()=>{
+  if(confirm("Clear all checkboxes and question answers?")){
+    prog={items:{},qa:{},code:{}};
+    save(); renderNav(); renderLearn(); updateTop();
+  }
+};
+
+renderSetup();
+renderCode();
+renderNav();
+renderLearn();
+updateTop();
+show("learn");
+</script>
+</body>
+</html>

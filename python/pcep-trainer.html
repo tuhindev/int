@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCEP-30-03 Trainer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--acc:#3b6ef5;--ok:#1f9d55;--bad:#d64545;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d26;--ink:#e6e9ef;--muted:#9aa4b2;--line:#2a3240;--acc:#6b8cff;--ok:#34c17b;--bad:#ff6b6b;--code:#0a0e14}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700}
+.overall{flex:1;min-width:260px;max-width:560px;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.tab,.ghost{padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{padding:8px 14px;border:0;background:var(--acc);color:#fff;border-radius:8px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
+nav input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
+.sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
+.obj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border:1px solid transparent;background:none;color:var(--ink);border-radius:8px;font-size:14px}
+.obj:hover{background:var(--card);border-color:var(--line)}
+.obj.on{background:var(--card);border-color:var(--acc)}
+.obj small{color:var(--muted);white-space:nowrap}
+.obj.full small{color:var(--ok)}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-height:70vh;min-width:0}
+.crumb,.muted,.qprog{color:var(--muted);font-size:13px}
+h2{margin:4px 0 12px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h4{margin:16px 0 6px}
+.checks{list-style:none;padding:0;margin:0}
+.checks label{display:flex;gap:8px;padding:3px 0;cursor:pointer}
+.checks input{margin-top:5px}
+.notes{padding-left:20px}
+.notes li{margin:6px 0}
+pre{background:var(--code);color:#e6edf3;padding:14px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.qtext{white-space:pre-wrap;font-weight:500;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.12)}
+.expl{margin-top:10px;padding:10px;border-left:3px solid var(--acc);background:rgba(59,110,245,.08);border-radius:6px;white-space:pre-wrap}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:220px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;margin-left:8px;background:rgba(31,157,85,.15);color:var(--ok)}
+.row2{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+textarea.out{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.res{margin-top:10px}
+.res pre{margin-top:6px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PCEP-30-03 Trainer</div>
+  <div class="overall"><div id="overallText"></div><div class="bar"><div id="overallBar"></div></div></div>
+  <div class="tabs"><button id="tabLearn" class="tab active">Learn</button><button id="tabQuiz" class="tab">Practice quiz</button><button id="tabCode" class="tab">Coding lab</button><button id="tabReset" class="ghost">Reset</button></div>
+</header>
+<div class="layout">
+  <nav><input id="search" type="search" placeholder="Search objectives"><div id="nav"></div></nav>
+  <main>
+    <section id="learnView"></section>
+    <section id="quizView" hidden><div id="qSetup"></div><div id="qRun"></div></section>
+    <section id="codeView" hidden></section>
+  </main>
+</div>
+<script>
+const SECTIONS=[{"n": 1, "title": "Computer Programming and Python Fundamentals", "weight": 17}, {"n": 2, "title": "Control Flow: Conditional Blocks and Loops", "weight": 23}, {"n": 3, "title": "Data Collections: Lists, Tuples, Sets, Dictionaries, and Strings", "weight": 26}, {"n": 4, "title": "Functions and Exceptions", "weight": 20}, {"n": 5, "title": "File Handling and Module Imports", "weight": 14}];
+const OBJ=[{"id": "1.1", "s": 1, "t": "Language structure and code execution", "items": "Explain the structure of a Python program|Explain how code runs and how syntax differs from semantics", "notes": ["A Python program is a sequence of statements. The interpreter runs them top to bottom.", "A syntax error breaks the grammar, so Python stops before running anything. A semantic error runs but gives the wrong result."], "code": "print('start')   # runs first\nx = 10 / 0      # ZeroDivisionError at run time (semantic)\n# print('end') would be a syntax error if the colon were missing: if x > 1 print('x')", "qs": [{"q": "Which error is a syntax error?", "o": ["Dividing by zero at run time", "Missing colon after an if statement", "Using the wrong formula", "Printing the wrong value"], "a": 1, "x": "A missing colon breaks the grammar, so Python reports it before the program runs."}, {"q": "Which statement about code execution is true?", "o": ["Python runs the file top to bottom, one statement at a time", "Python ignores statement order", "Code outside functions never runs", "Only the last line runs"], "a": 0, "x": "Statements run in order. Code at module level runs when the file is executed."}]}, {"id": "1.2", "s": 1, "t": "Keywords, indentation, comments, literals and variables", "items": "Recognize reserved keywords and the role of indentation|Use comments, literals and variables correctly", "notes": ["Keywords such as class, if and for are reserved. You cannot use them as variable names.", "Indentation marks a block. Use 4 spaces per level, and keep the same level inside one block.", "A literal is a fixed value such as 42, 3.5, 'text' or True. A variable is a name that refers to a value."], "code": "name = 'Ana'      # string literal\nage = 30           # integer literal\n# comments start with #\nif age > 18:\n    print(name)    # indentation defines the block", "qs": [{"q": "Which of these cannot be used as a variable name?", "o": ["my_name", "class", "_count", "value2"], "a": 1, "x": "class is a reserved keyword, so it cannot be a name."}, {"q": "What does Python use to mark the body of a block?", "o": ["Curly braces", "Indentation", "Semicolons", "An end keyword"], "a": 1, "x": "Python uses indentation. Braces belong to other languages."}]}, {"id": "1.3", "s": 1, "t": "Operators, expressions, input/output and type conversion", "items": "Use arithmetic and comparison operators in expressions|Use input(), print() and int(), float(), str() conversions", "notes": ["/ always returns a float. // is floor division and returns an int for ints.", "input() always returns a str. Convert it with int() or float() before doing arithmetic.", "int('42') + 1 is 43. '42' + '1' is the string '421'."], "code": "a, b = 7, 2\nprint(a / b, a // b, a % b, a ** b)   # 3.5 3 1 49\nprint(int('42') + 1)                  # 43", "qs": [{"q": "What is the result of 7 // 2?", "o": ["3.5", "3", "4", "2"], "a": 1, "x": "Floor division rounds toward negative infinity, so 7 // 2 gives 3."}, {"q": "What does int('42') + 1 produce?", "o": ["'421'", "43", "42", "An error"], "a": 1, "x": "int('42') converts the text to the number 42. Adding 1 gives 43."}]}, {"id": "2.1", "s": 2, "t": "Conditional statements", "items": "Write if, elif and else blocks|Use nested and compound conditions with and, or, not", "notes": ["elif checks the next condition only when the earlier ones were False.", "Compound conditions use and, or and not. Nested conditions are if blocks inside other if blocks."], "code": "x = 0\nif x > 0:\n    print('pos')\nelif x == 0:\n    print('zero')\nelse:\n    print('neg')   # prints: zero", "qs": [{"q": "What is printed?\nx = 0\nif x > 0:\n    print('pos')\nelif x == 0:\n    print('zero')\nelse:\n    print('neg')", "o": ["pos", "zero", "neg", "Nothing"], "a": 1, "x": "x is 0, so the first test fails and the elif test is True."}, {"q": "Which keyword set is valid in Python?", "o": ["if, elseif, else", "if, elif, else", "when, otherwise", "if, else if, default"], "a": 1, "x": "Python uses elif. elseif and else if are not Python keywords."}]}, {"id": "2.2", "s": 2, "t": "while and for loops with range()", "items": "Write while loops|Write for loops over sequences and range(start, stop, step)", "notes": ["range(stop) starts at 0. range(start, stop) excludes stop. A negative step counts down.", "A while loop repeats while its condition is True. Make sure something changes so it can end."], "code": "for i in range(10, 0, -3):\n    print(i)      # 10 7 4 1\nn = 3\nwhile n > 0:\n    n -= 1", "qs": [{"q": "How many numbers does range(2, 10, 3) produce?", "o": ["2", "3", "4", "10"], "a": 1, "x": "The values are 2, 5 and 8. The stop value 10 is excluded."}, {"q": "What is list(range(5, 0, -2))?", "o": ["[5, 3, 1]", "[5, 4, 3, 2, 1]", "[0, 2, 4]", "[5, 3]"], "a": 0, "x": "Start 5, step -2, stop before 0: 5, 3, 1."}]}, {"id": "2.3", "s": 2, "t": "Nested loops, break, continue and pass", "items": "Write nested loops|Use break, continue and pass", "notes": ["break leaves the nearest loop. continue skips the rest of this pass and moves to the next one.", "pass is a placeholder that does nothing. It is useful where a block must not be empty.", "break inside an inner loop only leaves the inner loop."], "code": "for i in range(1, 4):\n    for j in range(1, 4):\n        if j == i:\n            continue\n        if i * j > 4:\n            break\n        print(i, j)", "qs": [{"q": "What does continue do inside a loop?", "o": ["Stops the loop", "Skips to the next iteration", "Restarts the loop from 0", "Does nothing"], "a": 1, "x": "continue jumps to the next iteration of the loop it is in."}, {"q": "What does pass do?", "o": ["Exits the program", "Does nothing; it is a placeholder", "Returns None", "Skips one iteration"], "a": 1, "x": "pass is a statement that does nothing. It keeps a block syntactically valid."}]}, {"id": "3.1", "s": 3, "t": "Creating, modifying and iterating over collections", "items": "Create and modify lists, tuples, sets and dictionaries|Iterate over collections with for", "notes": ["list is ordered and mutable. tuple is ordered and immutable. set is unordered with no duplicates. dict maps keys to values.", "Iterating over a dict gives its keys by default. Use .items() to get key and value pairs."], "code": "nums = [5, 3, 8]\nnums.append(1)\nnums[0] = 9\nprint(nums)           # [9, 3, 8, 1]\nd = {'a': 1}\nd['b'] = 2\nfor k, v in d.items():\n    print(k, v)", "qs": [{"q": "Which collection is ordered and mutable?", "o": ["tuple", "set", "list", "frozenset"], "a": 2, "x": "Lists keep order and allow changes. Tuples keep order but cannot change. Sets are unordered."}, {"q": "After d = {'a': 1} and then d['b'] = 2, what is len(d)?", "o": ["1", "2", "3", "An error"], "a": 1, "x": "Assigning a new key adds an entry. The dict now has two keys."}]}, {"id": "3.2", "s": 3, "t": "Indexing, slicing, membership and nested structures", "items": "Index and slice sequences|Test membership with in and not in|Work with nested structures", "notes": ["Slices start at the first index and stop before the second: [10, 20, 30, 40][1:3] is [20, 30].", "in checks membership in lists, tuples, sets, dict keys and strings.", "A nested structure is a list or dict inside another. Access it with two indexes: grid[1][2]."], "code": "a = [10, 20, 30, 40]\nprint(a[1:3])        # [20, 30]\nprint(a[-1])         # 40\ngrid = [[1, 2], [3, 4]]\nprint(grid[1][0])    # 3", "qs": [{"q": "What is [10, 20, 30, 40][1:3]?", "o": ["[10, 20]", "[20, 30]", "[20, 30, 40]", "[10, 20, 30]"], "a": 1, "x": "Index 1 is included and index 3 is excluded."}, {"q": "What does 'x' in ('x', 'y') return?", "o": ["True", "False", "'x'", "An error"], "a": 0, "x": "'x' is an element of the tuple, so in gives True."}]}, {"id": "3.3", "s": 3, "t": "String methods and formatting, including f-strings", "items": "Use common string methods|Format values with f-strings", "notes": ["Strings are immutable. Methods such as upper(), title(), strip() and replace() return a new string.", "join() builds a string from a list. Example: '-'.join(['a', 'b']) gives 'a-b'.", "f-strings put expressions inside braces: f'{x:.2f}' shows x with 2 decimals."], "code": "s = 'hello world'\nprint(s.title())                 # Hello World\nprint('-'.join(['a', 'b', 'c']))  # a-b-c\nprint(f'{3.14159:.2f}')           # 3.14", "qs": [{"q": "What does 'hello world'.title() return?", "o": ["Hello world", "HELLO WORLD", "Hello World", "hello World"], "a": 2, "x": "title() capitalizes the first letter of each word."}, {"q": "What does f'{3.14159:.2f}' show?", "o": ["3.14159", "3.14", "3.1", "3"], "a": 1, "x": ".2f means fixed point with two decimal places."}]}, {"id": "4.1", "s": 4, "t": "Defining and calling functions", "items": "Define functions with def|Return values and use parameters", "notes": ["def defines a function. Calling it runs the body.", "A function with no return statement returns None.", "Parameters receive the arguments from the call. Return sends a value back to the caller."], "code": "def add(a, b):\n    return a + b\n\nresult = add(2, 3)\nprint(result)     # 5\ndef nothing():\n    pass\nprint(nothing())  # None", "qs": [{"q": "What does a function return if it has no return statement?", "o": ["0", "''", "None", "An error"], "a": 2, "x": "Python returns None by default."}, {"q": "Which keyword defines a function?", "o": ["func", "function", "def", "lambda"], "a": 2, "x": "def is the keyword. lambda makes an anonymous function, which is a different construct."}]}, {"id": "4.2", "s": 4, "t": "Positional, keyword, default and variable-length arguments", "items": "Use positional and keyword arguments|Use default values|Use *args and **kwargs", "notes": ["Positional arguments match by order. Keyword arguments match by name.", "A default value is used when the caller does not pass that argument.", "*args collects extra positional arguments as a tuple. **kwargs collects extra keyword arguments as a dict."], "code": "def show(a, b=2, *args, **kw):\n    print(a, b, args, kw)\n\nshow(1)                 # 1 2 () {}\nshow(1, 3, 4, x=5)      # 1 3 (4,) {'x': 5}", "qs": [{"q": "In def f(a, b=2, *args, **kw), what type is args inside the function?", "o": ["list", "tuple", "dict", "set"], "a": 1, "x": "*args is a tuple of the extra positional arguments."}, {"q": "Which call uses a keyword argument?", "o": ["f(1, 2)", "f(a=1, b=2)", "f(*[1, 2])", "f()"], "a": 1, "x": "a=1 is a keyword argument because it names the parameter."}]}, {"id": "4.3", "s": 4, "t": "Variable scope and basic try/except", "items": "Explain local and global scope|Handle exceptions with try and except", "notes": ["A variable assigned inside a function is local to that function. Use global only when you truly need to change a module-level name.", "try runs code that may fail. except runs only if a matching exception happens."], "code": "x = 1\ndef f():\n    x = 2     # new local variable\n    return x\nprint(f(), x)     # 2 1\n\ntry:\n    1 / 0\nexcept ZeroDivisionError:\n    print('caught')", "qs": [{"q": "Where does a variable assigned inside a function live?", "o": ["Global scope", "Local scope", "Built-in scope", "Class scope"], "a": 1, "x": "Assignments inside a function create local names."}, {"q": "What happens if a raised exception matches no except clause?", "o": ["It is ignored silently", "The program stops with an error traceback", "It is converted to None", "The function restarts"], "a": 1, "x": "An unhandled exception ends the program and prints a traceback."}]}, {"id": "5.1", "s": 5, "t": "Reading, writing and appending text files", "items": "Open files with the right mode|Use with open() so the file closes automatically", "notes": ["Modes: 'r' read, 'w' write (overwrites), 'a' append, 'x' create (fails if the file exists).", "with open(...) as f closes the file when the block ends, even after an error."], "code": "with open('notes.txt', 'w') as f:\n    f.write('first line\\n')\nwith open('notes.txt', 'a') as f:\n    f.write('second line\\n')", "qs": [{"q": "Which open mode appends to a text file?", "o": ["'r'", "'w'", "'a'", "'x'"], "a": 2, "x": "'a' adds new text at the end. 'w' would erase the old content."}, {"q": "Why use with open(...) as f?", "o": ["It makes reading faster", "It closes the file automatically, even after an error", "It opens the file in binary mode", "It is required for writing"], "a": 1, "x": "The with block closes the file for you."}]}, {"id": "5.2", "s": 5, "t": "CSV files with the csv module", "items": "Read CSV rows with csv.reader|Write CSV rows with csv.writer and DictWriter", "notes": ["csv.reader gives each row as a list of strings. csv.DictReader gives each row as a dict using the header.", "csv.writer.writerow() writes one row. csv.DictWriter writes dicts using field names."], "code": "import csv, io\nbuf = io.StringIO()\nw = csv.writer(buf)\nw.writerow(['name', 'age'])\nw.writerow(['Ana', 30])\nprint(buf.getvalue())", "qs": [{"q": "Which csv function reads rows as lists?", "o": ["csv.reader", "csv.load", "csv.read_all", "csv.parse"], "a": 0, "x": "csv.reader returns an iterator of rows, each a list of strings."}, {"q": "Which class writes dictionaries to a CSV file?", "o": ["csv.DictWriter", "csv.writerow", "csv.Dict", "csv.dump"], "a": 0, "x": "DictWriter takes field names and writes each dict as one row."}]}, {"id": "5.3", "s": 5, "t": "Importing modules and using math and random", "items": "Use import and from ... import|Use selected math and random functions", "notes": ["import math gives access to math.sqrt. from math import sqrt lets you write sqrt directly.", "math.floor() rounds down to an int. random.randint(a, b) includes both ends."], "code": "import math\nfrom random import randint\nprint(math.sqrt(16))     # 4.0\nprint(math.floor(2.7))    # 2\nprint(1 <= randint(1, 6) <= 6)   # True", "qs": [{"q": "What does math.floor(2.7) return?", "o": ["3", "2", "2.0", "2.7"], "a": 1, "x": "floor() rounds down and returns an int, 2."}, {"q": "Which statement imports only sqrt from math?", "o": ["import math.sqrt", "from math import sqrt", "import sqrt from math", "math.import(sqrt)"], "a": 1, "x": "from module import name is the form for importing one name."}]}];
+// Spread the correct answers across A-D so the position is not a clue (fixed rotation, same every load)
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{
+  const n=q.o.length, r=(parseInt(o.id.replace(".",""),10)+i*3)%n;
+  q.o=q.o.slice(r).concat(q.o.slice(0,r));
+  q.a=(q.a-r+n)%n;
+}));
+const QMAP={};
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{QMAP[o.id+"-"+i]=Object.assign({},q,{id:o.id,sec:o.s})}));
+const QTOTAL=Object.keys(QMAP).length;
+const KEY="pcep-trainer-v1";
+let prog=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!prog||typeof prog!=="object")prog={};
+prog.items=prog.items||{};
+prog.qa=prog.qa||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const itemsOf=o=>o.items.split("|");
+const objDone=o=>itemsOf(o).filter((_,i)=>prog.items[o.id+"-"+i]).length;
+const verdict=ok=>ok?"<b>Correct.</b> ":"<b>Not quite.</b> ";
+let cur="1.1";
+let Q=null;
+
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+function updateTop(){
+  let t=0,d=0;
+  OBJ.forEach(o=>{t+=itemsOf(o).length;d+=objDone(o)});
+  const vals=Object.values(prog.qa), right=vals.filter(v=>v.ok).length;
+  $("overallText").textContent="Checklist "+d+"/"+t+" ("+Math.round(100*d/t)+"%)  ·  Questions answered "+vals.length+"/"+QTOTAL+", correct "+right;
+  $("overallBar").style.width=(100*d/t)+"%";
+}
+
+function renderNav(){
+  const q=$("search").value.trim().toLowerCase();
+  let h="";
+  SECTIONS.forEach(s=>{
+    const list=OBJ.filter(o=>o.s===s.n&&(!q||(o.id+" "+o.t).toLowerCase().includes(q)));
+    if(!list.length)return;
+    h+='<div class="sec">Section '+s.n+' · '+s.weight+'% of exam</div>';
+    list.forEach(o=>{
+      const d=objDone(o), t=itemsOf(o).length;
+      h+='<button class="obj'+(o.id===cur?' on':'')+(d===t?' full':'')+'" data-id="'+o.id+'"><span>'+o.id+'  '+esc(o.t)+'</span><small>'+d+'/'+t+'</small></button>';
+    });
+  });
+  $("nav").innerHTML=h;
+}
+
+function qHtml(o,i){
+  const key=o.id+"-"+i, q=o.qs[i], st=prog.qa[key];
+  let h='<div class="qbox" data-q="'+key+'"><div class="qtext">'+esc(q.q)+'</div>';
+  q.o.forEach((x,k)=>{
+    let c="opt";
+    if(st){if(k===q.a)c+=" right";else if(k===st.p)c+=" wrong"}
+    h+='<button class="'+c+'" data-i="'+k+'"'+(st?' disabled':'')+'>'+esc(x)+'</button>';
+  });
+  h+='<div class="expl"'+(st?'':' hidden')+'>'+(st?verdict(st.ok)+esc(q.x):'')+'</div></div>';
+  return h;
+}
+
+function renderLearn(){
+  const o=OBJ.find(x=>x.id===cur), s=SECTIONS.find(x=>x.n===o.s);
+  let h='<div class="crumb">Section '+s.n+' · '+esc(s.title)+' · '+s.weight+'% of exam</div>';
+  h+='<h2>Objective '+o.id+': '+esc(o.t)+'</h2>';
+  h+='<h3>Syllabus checklist</h3><ul class="checks">';
+  itemsOf(o).forEach((t,i)=>{
+    const k=o.id+"-"+i;
+    h+='<li><label><input type="checkbox" data-k="'+k+'"'+(prog.items[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>';
+  });
+  h+='</ul><h3>Key ideas</h3><ul class="notes">'+o.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+  if(o.code)h+='<h3>Code example</h3><pre>'+esc(o.code)+'</pre>';
+  h+='<h3>Practice</h3>'+o.qs.map((q,i)=>qHtml(o,i)).join('');
+  $("learnView").innerHTML=h;
+}
+
+function renderSetup(){
+  $("qSetup").innerHTML='<h2>Practice quiz</h2>'+
+  '<p class="muted">Random questions from the syllabus. Each answer is checked right away. Quiz scores are not saved.</p>'+
+  '<div class="row"><label>Section<select id="qSec"><option value="0">All sections</option>'+
+  SECTIONS.map(s=>'<option value="'+s.n+'">'+s.n+'. '+esc(s.title)+'</option>').join('')+
+  '</select></label><label>Questions<select id="qCount"><option value="10">10</option><option value="20" selected>20</option><option value="999">All</option></select></label>'+
+  '<button id="qStart" class="primary">Start</button></div>';
+}
+
+function startQuiz(){
+  const sec=+$("qSec").value, n=+$("qCount").value;
+  const keys=Object.keys(QMAP).filter(k=>!sec||QMAP[k].sec===sec);
+  Q={list:shuffle(keys).slice(0,n),i:0,score:0,miss:[]};
+  showQ();
+}
+
+function showQ(){
+  const r=$("qRun");
+  if(Q.i>=Q.list.length){
+    r.innerHTML='<div class="result"><h3>Score: '+Q.score+' / '+Q.list.length+' ('+Math.round(100*Q.score/Q.list.length)+'%)</h3>'+
+      (Q.miss.length
+        ?'<h4>Missed questions</h4>'+Q.miss.map(k=>{const q=QMAP[k];return '<div class="qbox"><div class="qtext">'+esc(q.q)+'</div><div class="expl"><b>Answer:</b> '+esc(q.o[q.a])+'<br>'+esc(q.x)+'</div></div>'}).join('')
+        :'<p>No misses.</p>')+'</div>';
+    return;
+  }
+  const q=QMAP[Q.list[Q.i]];
+  let h='<div class="qprog">Question '+(Q.i+1)+' of '+Q.list.length+' · Section '+q.sec+' · Objective '+q.id+'</div>';
+  h+='<div class="qbox"><div class="qtext">'+esc(q.q)+'</div>';
+  shuffle(q.o.map((_,k)=>k)).forEach(k=>{h+='<button class="opt" data-i="'+k+'">'+esc(q.o[k])+'</button>'});
+  h+='<div class="expl" hidden></div></div>';
+  r.innerHTML=h;
+}
+
+function show(v){
+  $("learnView").hidden=v!=="learn";
+  $("quizView").hidden=v!=="quiz";
+  $("tabLearn").classList.toggle("active",v==="learn");
+  $("tabQuiz").classList.toggle("active",v==="quiz");
+  $("codeView").hidden=v!=="code";
+  $("tabCode").classList.toggle("active",v==="code");
+}
+
+$("nav").onclick=e=>{
+  const b=e.target.closest(".obj");
+  if(!b)return;
+  cur=b.dataset.id;
+  renderNav(); renderLearn(); show("learn");
+  window.scrollTo(0,0);
+};
+
+$("learnView").onclick=e=>{
+  const cb=e.target.closest('input[type="checkbox"]');
+  if(cb){
+    prog.items[cb.dataset.k]=cb.checked;
+    save(); renderNav(); updateTop();
+    return;
+  }
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled)return;
+  const box=b.closest(".qbox"), key=box.dataset.q, q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  prog.qa[key]={p:pick,ok:ok};
+  save();
+  box.querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=box.querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  updateTop();
+};
+
+$("quizView").onclick=e=>{
+  if(e.target.closest("#qStart")){startQuiz();return}
+  if(e.target.closest("#qNext")){Q.i++;showQ();return}
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled||!Q)return;
+  const key=Q.list[Q.i], q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  if(ok)Q.score++;else Q.miss.push(key);
+  $("qRun").querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=$("qRun").querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  ex.insertAdjacentHTML("afterend",'<button id="qNext" class="primary">'+(Q.i+1<Q.list.length?'Next':'See score')+'</button>');
+};
+
+/*CH_START*/
+const CHALLENGES=[{"id": "C1", "obj": "1.3", "sec": 1, "t": "Operators and conversions", "task": "Let a = 7 and b = 2. Print a / b, then a // b, then a % b, then a ** b, each on its own line. Then print int('42') + 1 and float('2.5') * 2, each on its own line.", "hint": "/ gives a float, // is floor division, % is remainder.", "expected": "3.5\n3\n1\n49\n43\n5.0"}, {"id": "C2", "obj": "1.2", "sec": 1, "t": "Type names", "task": "For each value in the list [3, 3.0, 'x', True], print the name of its type using type(v).__name__. One name per line.", "hint": "The names are int, float, str, bool.", "expected": "int\nfloat\nstr\nbool"}, {"id": "C3", "obj": "2.1", "sec": 2, "t": "Classify numbers", "task": "For each number in [-2, 0, 7, 15], print one word: negative if the number is below 0, zero if it equals 0, small if it is from 1 to 9, large otherwise. One word per line.", "hint": "Use if, elif and else.", "expected": "negative\nzero\nsmall\nlarge"}, {"id": "C4", "obj": "2.2", "sec": 2, "t": "Countdown with range", "task": "Loop i over range(10, 0, -3) and print each value on its own line. Then print the sum of those values with the label total: followed by a space and the sum.", "hint": "The values are 10, 7, 4, 1.", "expected": "10\n7\n4\n1\ntotal: 22"}, {"id": "C5", "obj": "2.3", "sec": 2, "t": "Nested loops with break and continue", "task": "Use two nested loops: i over range(1, 4) and j over range(1, 4). If j == i, skip to the next j with continue. If i * j > 4, stop the inner loop with break. Otherwise print i and j separated by a space.", "hint": "break only leaves the inner loop.", "expected": "1 2\n1 3\n2 1\n3 1"}, {"id": "C6", "obj": "3.1", "sec": 3, "t": "List operations", "task": "Start with nums = [5, 3, 8]. Append 1. Set the first item to 9. Print nums. Then print nums[1:3] and then whether 8 is in nums.", "hint": "Slices exclude the stop index.", "expected": "[9, 3, 8, 1]\n[3, 8]\nTrue"}, {"id": "C7", "obj": "3.3", "sec": 3, "t": "Strings and f-strings", "task": "Let name = 'ana' and score = 91.456. Print an f-string that shows name.title(), then the word scored, then score with one decimal, then a percent sign. Example shape: Name scored X%. Then print '-'.join(['a', 'b', 'c']).upper().", "hint": "Use :.1f inside the braces for one decimal.", "expected": "Ana scored 91.5%\nA-B-C"}, {"id": "C8", "obj": "4.2", "sec": 4, "t": "Arguments", "task": "Define show(first, *args, sep=', ', **kw) that returns sep.join([first] + [str(a) for a in args]) followed by a space and str(sorted(kw.items())). Print show('Ana'), then show('Raj', 1, 2, sep='|', x=5).", "hint": "sorted(kw.items()) gives a list of (key, value) pairs.", "expected": "Ana []\nRaj|1|2 [('x', 5)]"}, {"id": "C9", "obj": "4.3", "sec": 4, "t": "Safe division", "task": "Define safe_div(a, b) that returns a / b. If the division raises ZeroDivisionError, return the text undefined instead. Print safe_div(6, 3), then safe_div(1, 0).", "hint": "6 / 3 is a float.", "expected": "2.0\nundefined"}, {"id": "C10", "obj": "5.2", "sec": 5, "t": "Write CSV rows", "task": "Use csv.writer on an io.StringIO buffer. Write the row ['name', 'age'], then the row ['Ana', 30]. Print the buffer contents with print(buf.getvalue(), end='').", "hint": "Each row ends with a line break, so use end='' to avoid an extra blank line.", "expected": "name,age\nAna,30"}, {"id": "C11", "obj": "5.3", "sec": 5, "t": "Math functions", "task": "Import math. Print math.sqrt(16), then math.floor(2.7), then math.ceil(2.1), each on its own line.", "hint": "sqrt returns a float. floor and ceil return ints.", "expected": "4.0\n2\n3"}];
+/*CH_END*/
+const norm=s=>String(s).replace(/\r\n?/g,"\n").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/^\n+|\n+$/g,"");
+
+function renderCode(){
+  let h='<h2>Coding lab</h2>'+
+  '<p class="muted">Write the code on your own machine and run it. Paste the output here. The check compares the output only, not your code. Trailing spaces and blank lines at the ends are ignored. Python 3.11+ is assumed.</p>';
+  let sec=0;
+  CHALLENGES.forEach(c=>{
+    if(c.sec!==sec){
+      sec=c.sec;
+      h+='<h3>Section '+sec+': '+esc(SECTIONS.find(s=>s.n===sec).title)+'</h3>';
+    }
+    const st=prog.code&&prog.code[c.id];
+    h+='<div class="qbox" data-c="'+c.id+'"><div class="qtext">'+esc(c.id)+'  ·  Objective '+esc(c.obj)+(st&&st.ok?'<span class="tag">passed</span>':'')+'</div>'+
+    '<div>'+esc(c.task)+'</div>'+
+    (c.hint?'<div class="muted">Hint: '+esc(c.hint)+'</div>':'')+
+    '<textarea class="out" rows="6" placeholder="Paste your output here"></textarea>'+
+    '<div class="row2"><button class="primary chk">Check output</button><button class="ghost reveal" hidden>Show expected output</button></div>'+
+    '<div class="res"></div></div>';
+  });
+  $("codeView").innerHTML=h;
+}
+
+$("codeView").onclick=e=>{
+  const box=e.target.closest(".qbox");
+  if(!box)return;
+  const c=CHALLENGES.find(x=>x.id===box.dataset.c);
+  if(e.target.closest(".reveal")){
+    box.querySelector(".res").innerHTML='<b>Expected output:</b><pre>'+esc(c.expected)+'</pre>';
+    return;
+  }
+  if(!e.target.closest(".chk"))return;
+  const mine=norm(box.querySelector(".out").value), want=norm(c.expected);
+  const ok=mine===want;
+  prog.code=prog.code||{};
+  prog.code[c.id]={ok:ok||!!(prog.code[c.id]&&prog.code[c.id].ok)};
+  save();
+  let msg;
+  if(ok){
+    msg='<b>Correct.</b> Your output matches the expected output.';
+  }else{
+    const a=mine.split("\n"), b=want.split("\n");
+    let i=0;
+    while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+    const exp=b[i]===undefined?"(no more lines)":b[i];
+    const got=a[i]===undefined?"(no more lines)":a[i];
+    msg='<b>Not matching.</b> First difference is at line '+(i+1)+'.<br>Expected: <code>'+esc(exp)+'</code><br>Yours: <code>'+esc(got)+'</code>';
+    box.querySelector(".reveal").hidden=false;
+  }
+  box.querySelector(".res").innerHTML=msg;
+  if(ok&&!box.querySelector(".tag")){
+    box.querySelector(".qtext").insertAdjacentHTML("beforeend",'<span class="tag">passed</span>');
+  }
+};
+
+$("tabCode").onclick=()=>show("code");
+$("search").oninput=renderNav;
+$("tabLearn").onclick=()=>show("learn");
+$("tabQuiz").onclick=()=>show("quiz");
+$("tabReset").onclick=()=>{
+  if(confirm("Clear all checkboxes and question answers?")){
+    prog={items:{},qa:{},code:{}};
+    save(); renderNav(); renderLearn(); updateTop();
+  }
+};
+
+renderSetup();
+renderCode();
+renderNav();
+renderLearn();
+updateTop();
+show("learn");
+</script>
+</body>
+</html>

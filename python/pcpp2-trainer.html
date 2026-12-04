@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCPP2-32-202 Trainer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--muted:#667085;--line:#e3e6eb;--acc:#3b6ef5;--ok:#1f9d55;--bad:#d64545;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#171d26;--ink:#e6e9ef;--muted:#9aa4b2;--line:#2a3240;--acc:#6b8cff;--ok:#34c17b;--bad:#ff6b6b;--code:#0a0e14}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-weight:700}
+.overall{flex:1;min-width:260px;max-width:560px;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--ok);transition:width .3s}
+.tabs{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.tab,.ghost{padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{padding:8px 14px;border:0;background:var(--acc);color:#fff;border-radius:8px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:20px;padding:20px;max-width:1300px;margin:0 auto}
+nav{position:sticky;top:96px;align-self:start;max-height:calc(100vh - 116px);overflow:auto}
+nav input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);margin-bottom:6px}
+.sec{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 4px 6px}
+.obj{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border:1px solid transparent;background:none;color:var(--ink);border-radius:8px;font-size:14px}
+.obj:hover{background:var(--card);border-color:var(--line)}
+.obj.on{background:var(--card);border-color:var(--acc)}
+.obj small{color:var(--muted);white-space:nowrap}
+.obj.full small{color:var(--ok)}
+main{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;min-height:70vh;min-width:0}
+.crumb,.muted,.qprog{color:var(--muted);font-size:13px}
+h2{margin:4px 0 12px;font-size:22px}
+h3{margin:22px 0 8px;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h4{margin:16px 0 6px}
+.checks{list-style:none;padding:0;margin:0}
+.checks label{display:flex;gap:8px;padding:3px 0;cursor:pointer}
+.checks input{margin-top:5px}
+.notes{padding-left:20px}
+.notes li{margin:6px 0}
+pre{background:var(--code);color:#e6edf3;padding:14px;border-radius:8px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace}
+.qbox{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.qtext{white-space:pre-wrap;font-weight:500;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:rgba(31,157,85,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(214,69,69,.12)}
+.expl{margin-top:10px;padding:10px;border-left:3px solid var(--acc);background:rgba(59,110,245,.08);border-radius:6px;white-space:pre-wrap}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.row label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:220px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;margin-left:8px;background:rgba(31,157,85,.15);color:var(--ok)}
+.row2{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+textarea.out{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.res{margin-top:10px}
+.res pre{margin-top:6px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PCPP2-32-202 Trainer</div>
+  <div class="overall"><div id="overallText"></div><div class="bar"><div id="overallBar"></div></div></div>
+  <div class="tabs"><button id="tabLearn" class="tab active">Learn</button><button id="tabQuiz" class="tab">Practice quiz</button><button id="tabCode" class="tab">Coding lab</button><button id="tabReset" class="ghost">Reset</button></div>
+</header>
+<div class="layout">
+  <nav><input id="search" type="search" placeholder="Search objectives"><div id="nav"></div></nav>
+  <main>
+    <section id="learnView"></section>
+    <section id="quizView" hidden><div id="qSetup"></div><div id="qRun"></div></section>
+    <section id="codeView" hidden></section>
+  </main>
+</div>
+<script>
+const SECTIONS=[{"n": 1, "title": "Environment, Tooling & Packaging", "weight": 13}, {"n": 2, "title": "Debugging, Memory and Performance Profiling", "weight": 13}, {"n": 3, "title": "Advanced Data Structures & Module Architecture", "weight": 13}, {"n": 4, "title": "Object-Oriented Programming & Metaprogramming", "weight": 13}, {"n": 5, "title": "Advanced Control Flow & Functional Constructs", "weight": 10}, {"n": 6, "title": "Operational Security", "weight": 10}, {"n": 7, "title": "Parallel and Asynchronous Processing", "weight": 13}, {"n": 8, "title": "Web Frameworks & Observability", "weight": 15}];
+const OBJ=[{"id": "1.1", "s": 1, "t": "Virtual environments: venv, Poetry, uv and Conda", "items": "Manage virtual environments with venv, Poetry, uv and Conda", "notes": ["A virtual environment isolates one project's packages. venv is built into Python.", "Poetry, uv and Conda also create environments and manage dependencies. Use one tool consistently per project."], "code": "python -m venv .venv\n# activate, then install into the isolated environment\npip install requests", "qs": [{"q": "Which tool for creating virtual environments is part of the standard library?", "o": ["Poetry", "uv", "venv", "Conda"], "a": 2, "x": "venv ships with Python. The others are third-party or separate distributions."}, {"q": "Which tool is an environment and dependency manager that is not in the standard library?", "o": ["venv", "pathlib", "Poetry", "argparse"], "a": 2, "x": "Poetry manages environments and dependencies. pathlib and argparse are standard library modules."}]}, {"id": "1.2", "s": 1, "t": "Lockfiles, dependency resolution and platform constraints", "items": "Resolve dependencies using lockfiles and platform-aware constraints", "notes": ["A lockfile records exact versions of every dependency, including transitive ones, so installs repeat exactly.", "Environment markers let one set of constraints apply to different operating systems or Python versions."], "code": "# pyproject / constraints example\n# requests==2.31.0 ; python_version >= '3.10'\n# Lockfile pins every transitive dependency too.", "qs": [{"q": "What does a lockfile mainly guarantee?", "o": ["Faster code", "Repeatable installs with the same exact versions", "Smaller wheels", "Automatic security fixes"], "a": 1, "x": "The lockfile pins exact versions so every install is the same."}, {"q": "What is a transitive dependency?", "o": ["A dependency of one of your dependencies", "A dependency loaded only at run time", "A dependency written in C", "A dev-only tool"], "a": 0, "x": "Your dependency may need other packages. Those are transitive dependencies."}]}, {"id": "1.3", "s": 1, "t": "Building and distributing packages: wheels, metadata and release workflows", "items": "Build and distribute packages using modern standards, wheels, metadata and release workflows", "notes": ["A wheel (.whl) is a built distribution that installs without running build steps. An sdist is the source archive.", "Package metadata (name, version, dependencies) lives in pyproject.toml in modern projects.", "A release workflow builds, tests, versions and publishes artifacts, usually from CI."], "code": "[project]\nname = 'shop'\nversion = '1.0.0'\ndependencies = ['requests>=2.31']", "qs": [{"q": "Which format is a built distribution?", "o": ["sdist", "wheel (.whl)", "requirements.txt", "setup.log"], "a": 1, "x": "A wheel is pre-built. An sdist is source and needs a build step."}, {"q": "Where does modern package metadata usually live?", "o": ["pyproject.toml", "README.md", "Makefile", ".gitignore"], "a": 0, "x": "pyproject.toml holds the project name, version and dependencies."}]}, {"id": "2.1", "s": 2, "t": "Interactive debugging with pdb, breakpoint() and post-mortem", "items": "Debug interactively with pdb, breakpoint() and post-mortem techniques", "notes": ["breakpoint() opens the debugger set in PYTHONBREAKPOINT. The default is pdb.", "In pdb: n runs the next line, s steps into a call, c continues, p expr prints a value, q quits.", "Post-mortem debugging opens the debugger where an exception was raised. Use pdb.pm() after a crash."], "code": "def divide(a, b):\n    breakpoint()          # stops here in pdb\n    return a / b\n# after a crash, in an interactive session: import pdb; pdb.pm()", "qs": [{"q": "Which pdb command runs the next line without entering function calls?", "o": ["s", "n", "c", "q"], "a": 1, "x": "n (next) runs the next line. s (step) enters calls."}, {"q": "What does pdb.pm() do?", "o": ["Prints memory usage", "Opens the debugger at the last uncaught exception", "Profiles the module", "Runs the tests"], "a": 1, "x": "pm() is post-mortem: it starts pdb where the exception was raised."}]}, {"id": "2.2", "s": 2, "t": "Call stacks, frames and execution state", "items": "Analyze call stacks, frames, execution state and runtime failures", "notes": ["A frame holds one call's locals, its code and the current line. f_back links a frame to its caller.", "inspect.currentframe() and sys._getframe() give the running frame. traceback shows the stack as text.", "Use frame data for diagnostics and logs, not for normal program logic."], "code": "import inspect\ndef who():\n    return inspect.currentframe().f_back.f_code.co_name\ndef caller():\n    return who()\nprint(caller())   # caller", "qs": [{"q": "What does frame.f_back give you?", "o": ["The next frame called", "The calling frame", "The globals dict", "The source file text"], "a": 1, "x": "f_back points to the frame that made the current call."}, {"q": "Which module shows the call chain as readable text?", "o": ["traceback", "pathlib", "csv", "shelve"], "a": 0, "x": "traceback formats stacks and exceptions as text."}]}, {"id": "2.3", "s": 2, "t": "Profiling CPU time and memory with cProfile and tracemalloc", "items": "Profile CPU and memory behavior with tools such as cProfile and tracemalloc", "notes": ["cProfile reports how many times each function ran and how long it took. Run it with python -m cProfile script.py.", "tracemalloc tracks memory allocations. Call tracemalloc.start(), then take snapshots to compare.", "Measure first, then optimize the slowest part."], "code": "import cProfile\ndef work():\n    return sum(i * i for i in range(100000))\ncProfile.run('work()')   # prints call counts and times", "qs": [{"q": "Which tool reports how long each function takes?", "o": ["tracemalloc", "cProfile", "pdb", "bandit"], "a": 1, "x": "cProfile measures CPU time and call counts per function."}, {"q": "Which tool tracks where memory is allocated?", "o": ["cProfile", "tracemalloc", "timeit only", "logging"], "a": 1, "x": "tracemalloc records allocation traces."}]}, {"id": "3.1", "s": 3, "t": "Data-model hooks such as __format__ and __bytes__", "items": "Customize data-model behavior with hooks such as __format__ and __bytes__", "notes": ["format(obj) and f-strings call __format__(spec). bytes(obj) calls __bytes__().", "Return the right type from each hook: __format__ returns str, __bytes__ returns bytes."], "code": "class Money:\n    def __init__(self, cents): self.cents = cents\n    def __format__(self, spec):\n        return f'${self.cents / 100:{spec or \".2f\"}}'\n    def __bytes__(self):\n        return str(self.cents).encode()\nm = Money(1234)\nprint(f'{m}', bytes(m))   # $12.34 b'1234'", "qs": [{"q": "Which hook does f'{obj}' call?", "o": ["__str__ only", "__format__", "__repr__ only", "__bytes__"], "a": 1, "x": "f-strings call __format__ with the format spec."}, {"q": "What must __bytes__ return?", "o": ["str", "bytes", "int", "None only"], "a": 1, "x": "bytes(obj) expects a bytes object from __bytes__."}]}, {"id": "3.2", "s": 3, "t": "Memory layout, __slots__ and attribute lookup", "items": "Reason about memory layout, __slots__, and attribute lookup", "notes": ["__slots__ fixes the attribute names of an instance. Slotted instances have no __dict__, which saves memory.", "Setting an attribute that is not in __slots__ raises AttributeError.", "Lookup order: data descriptors, then the instance dict, then non-data descriptors and class attributes."], "code": "class P:\n    __slots__ = ('x', 'y')\n    def __init__(self, x, y):\n        self.x, self.y = x, y\np = P(1, 2)\ntry:\n    p.z = 3\nexcept AttributeError:\n    print('no z')   # no z", "qs": [{"q": "What does __slots__ do?", "o": ["Makes methods faster", "Fixes the attribute names and removes the per-instance dict", "Makes the class immutable", "Adds logging"], "a": 1, "x": "Slots store attributes in fixed positions, so instances use less memory."}, {"q": "What happens when you set an attribute that is not in __slots__?", "o": ["It is added silently", "AttributeError is raised", "It goes into a global dict", "TypeError at import"], "a": 1, "x": "Only the listed names can be set on a slotted instance."}]}, {"id": "3.3", "s": 3, "t": "Module namespaces, lazy imports and explicit public APIs", "items": "Design module namespaces, lazy imports, and explicit public APIs", "notes": ["__all__ lists the names exported by from module import *. It is the module's public API.", "A lazy import loads a module only on first use. Put the import inside a function to defer it.", "Names that start with an underscore are private by convention."], "code": "# shop/__init__.py\n__all__ = ['price']\ndef price(x): return x * 2\ndef _helper(): pass   # private by convention", "qs": [{"q": "What does __all__ control?", "o": ["Which names are exported by import *", "The file size", "The import order", "Whether the module can run"], "a": 0, "x": "__all__ defines the names that import * brings in."}, {"q": "What is a lazy import?", "o": ["An import that never runs", "An import that loads the module only on first use", "An import of a compressed module", "An import done by a linter"], "a": 1, "x": "Lazy loading defers the cost until the module is needed."}]}, {"id": "4.1", "s": 4, "t": "ABCs, structural protocols and runtime type conformance", "items": "Apply abstract base classes, structural protocols, and runtime type conformance", "notes": ["ABCs from the abc module declare required methods. isinstance() can check ABC membership.", "A typing.Protocol checks structure: any class with the right methods conforms. Mark it @runtime_checkable to use isinstance().", "Structural checks look at method names only. They do not prove the methods behave correctly."], "code": "from typing import Protocol, runtime_checkable\n@runtime_checkable\nclass Closable(Protocol):\n    def close(self): ...\nclass F:\n    def close(self): pass\nprint(isinstance(F(), Closable))   # True", "qs": [{"q": "What makes a Protocol usable with isinstance()?", "o": ["@runtime_checkable", "@dataclass", "@abstractmethod on every method", "Inheriting from object"], "a": 0, "x": "runtime_checkable allows isinstance() on a structural protocol."}, {"q": "What does a structural protocol check?", "o": ["That the class inherits from a base", "That the required methods exist, however the class is built", "That the source file is typed", "That the class is frozen"], "a": 1, "x": "Protocols match by shape, not by inheritance."}]}, {"id": "4.2", "s": 4, "t": "Variance, class construction, inheritance and method resolution order", "items": "Analyze variance, class construction, inheritance, and method-resolution behavior", "notes": ["Variance describes how generic types relate. A covariant type lets a subtype stand where a supertype is expected.", "Methods are looked up along the MRO. Each super() call moves to the next class in that order.", "Cooperative super() chains let every class in a diamond run once."], "code": "class A:\n    def hi(self): return ['A']\nclass B(A):\n    def hi(self): return ['B'] + super().hi()\nclass C(A):\n    def hi(self): return ['C'] + super().hi()\nclass D(B, C):\n    def hi(self): return ['D'] + super().hi()\nprint(D().hi())   # ['D', 'B', 'C', 'A']", "qs": [{"q": "In the cooperative chain above, what is printed?", "o": ["['A', 'B', 'C', 'D']", "['D', 'B', 'C', 'A']", "['D', 'C', 'B', 'A']", "['D', 'A']"], "a": 1, "x": "The MRO is D, B, C, A, so super() visits them in that order."}, {"q": "What does covariant mean for a generic type?", "o": ["A subtype can be used where a supertype is expected", "The type can never be subclassed", "It applies only to dataclasses", "It is the same as invariant"], "a": 0, "x": "Covariance allows substituting a more specific type."}]}, {"id": "4.3", "s": 4, "t": "Metaclasses, __init_subclass__ and class registries", "items": "Use metaclasses, __init_subclass__, and class registries appropriately", "notes": ["A metaclass controls how classes are created. It is powerful but rarely needed.", "__init_subclass__ runs each time the class is subclassed. It is the simpler tool for registries and plugins."], "code": "class Plugin:\n    registry = {}\n    def __init_subclass__(cls, **kw):\n        super().__init_subclass__(**kw)\n        Plugin.registry[cls.__name__] = cls\nclass Csv(Plugin): pass\nclass Json(Plugin): pass\nprint(sorted(Plugin.registry))   # ['Csv', 'Json']", "qs": [{"q": "When does __init_subclass__ run?", "o": ["When an instance is created", "When a class is subclassed", "When the program exits", "Only when a module is imported"], "a": 1, "x": "It runs at the moment a subclass is defined."}, {"q": "Why prefer __init_subclass__ over a metaclass for a simple registry?", "o": ["It is simpler to write and understand", "It replaces type()", "Python requires it", "It removes inheritance"], "a": 0, "x": "It covers the registry case without custom metaclass machinery."}]}, {"id": "5.1", "s": 5, "t": "Stateful generators and yield from", "items": "Build stateful generators and streaming pipelines using yield from", "notes": ["A generator function uses yield. It pauses and keeps its state between next() calls.", "yield from hands control to a sub-iterable and passes its values through."], "code": "def inner():\n    yield 1\n    yield 2\ndef outer():\n    yield 0\n    yield from inner()\n    yield 3\nprint(list(outer()))   # [0, 1, 2, 3]", "qs": [{"q": "What does yield from do?", "o": ["Stops the generator", "Delegates to another iterable and yields its values", "Returns a list", "Calls a function once"], "a": 1, "x": "yield from passes each value from the sub-iterable out to the caller."}, {"q": "What does next() do on a generator?", "o": ["Restarts it from scratch", "Resumes it until the next yield", "Deletes it", "Always raises StopIteration"], "a": 1, "x": "next() resumes execution up to the next yield."}]}, {"id": "5.2", "s": 5, "t": "Composing itertools and functools", "items": "Compose higher-order workflows with itertools and functools", "notes": ["itertools gives lazy iterators such as chain and islice. groupby groups only consecutive equal items.", "functools.reduce folds a sequence into one value. functools.partial fixes some arguments of a function."], "code": "import itertools, functools\nprint(list(itertools.chain([1], [2, 3])))           # [1, 2, 3]\nprint(functools.reduce(lambda a, b: a * b, [2, 3, 4]))   # 24\nprint(functools.partial(int, base=2)('101'))         # 5", "qs": [{"q": "What does itertools.groupby group?", "o": ["All equal items in the whole list", "Consecutive equal items", "Items by index", "Items by type only"], "a": 1, "x": "groupby only groups neighbouring equal items, so sort first for global groups."}, {"q": "What does reduce(multiply, [2, 3, 4]) return?", "o": ["9", "24", "432", "An error"], "a": 1, "x": "2 times 3 is 6, then 6 times 4 is 24."}]}, {"id": "5.3", "s": 5, "t": "Memoization and caching policies", "items": "Evaluate memoization, caching policies, and related performance trade-offs", "notes": ["functools.lru_cache stores results by argument. maxsize=None keeps every result.", "Caching trades memory for speed. It is safe only for pure functions whose results do not change.", "cache_info() reports hits and misses. A miss means the function had to compute the result."], "code": "from functools import lru_cache\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nprint(fib(30))                 # 832040\nprint(fib.cache_info().misses) # 31", "qs": [{"q": "Why is caching risky for a function that reads a changing database?", "o": ["It is slower", "Cached results can be stale when the data changes", "It causes a SyntaxError", "lru_cache cannot store ints"], "a": 1, "x": "A cache returns old answers until it is cleared or expires."}, {"q": "What does cache_info().misses count?", "o": ["Calls answered from the cache", "Calls that had to compute the result", "Errors raised", "Argument types"], "a": 1, "x": "A miss means no cached value existed for those arguments."}]}, {"id": "6.1", "s": 6, "t": "Insecure deserialization and SQL injection", "items": "Identify insecure deserialization and prevent SQL injection", "notes": ["Never unpickle or eval untrusted data. pickle can run code while loading. Prefer JSON and validate its shape.", "Parameterized queries (? in sqlite3) send values separately, so input is never read as SQL."], "code": "import sqlite3\ncon = sqlite3.connect(':memory:')\ncon.execute('CREATE TABLE u (name TEXT)')\ncon.execute('INSERT INTO u VALUES (?)', ('x',))\nbad = \"x' OR '1'='1\"\nprint(con.execute('SELECT * FROM u WHERE name = ?', (bad,)).fetchall())   # []", "qs": [{"q": "What is the safest way to load untrusted serialized data?", "o": ["pickle.loads", "eval()", "json.loads with a strict schema check", "exec()"], "a": 2, "x": "JSON cannot run code, and a schema check rejects unexpected shapes."}, {"q": "What prevents SQL injection?", "o": ["Building the query with f-strings", "Parameterized queries", "Lowercasing the input", "Catching every exception"], "a": 1, "x": "Placeholders keep the input as data, not SQL."}]}, {"id": "6.2", "s": 6, "t": "Constant-time comparison and password hashing", "items": "Apply constant-time comparisons and appropriate password-hashing workflows", "notes": ["hmac.compare_digest compares secrets in constant time, which avoids timing leaks.", "Never store plain passwords. Use a salted, slow hash such as hashlib.scrypt, or a library such as argon2 or bcrypt."], "code": "import hmac\nprint(hmac.compare_digest('abc', 'abc'))   # True\nprint(hmac.compare_digest('abc', 'abd'))   # False", "qs": [{"q": "Why use hmac.compare_digest for tokens?", "o": ["It is faster than ==", "Its run time does not reveal where the values differ", "It hashes the values", "It works only on ints"], "a": 1, "x": "Constant-time comparison stops attackers learning the secret from timing."}, {"q": "What should you store for a user's password?", "o": ["The plain password", "A salted, slow hash", "An unsalted MD5 of the password", "The password encrypted with a key in the code"], "a": 1, "x": "Salted slow hashes resist cracking. A key stored in code is not secret."}]}, {"id": "6.3", "s": 6, "t": "Security scanning with Bandit and dependency auditing", "items": "Use Bandit and dependency-auditing tools to identify security risks", "notes": ["Bandit scans Python source for common security problems, such as eval, hard-coded secrets and weak hashes.", "Dependency auditors such as pip-audit check installed packages against known vulnerability databases.", "Run both in CI. Fix each finding or record why it is acceptable."], "code": "# bandit -r src/        scans your source\n# pip-audit            checks installed packages", "qs": [{"q": "What does Bandit check?", "o": ["Code speed", "Common security issues in Python source", "Package download counts", "Unit test coverage"], "a": 1, "x": "Bandit is a static security linter for Python code."}, {"q": "What does a dependency auditor check?", "o": ["Variable names", "Installed packages against known vulnerabilities", "Git branches", "Python syntax"], "a": 1, "x": "Auditors compare package versions with vulnerability databases."}]}, {"id": "7.1", "s": 7, "t": "Concurrency versus parallelism and CPU- versus I/O-bound work", "items": "Choose appropriate approaches for concurrency, parallelism, CPU-bound, and I/O-bound workloads", "notes": ["Concurrency overlaps tasks in time. Parallelism runs them at the same instant on several cores.", "CPython's GIL lets only one thread run Python bytecode at a time. CPU-bound work needs processes for parallelism.", "I/O-bound work (network, disk) waits a lot. Threads or asyncio overlap those waits well."], "code": "# CPU-bound: multiprocessing.Pool or ProcessPoolExecutor\n# I/O-bound: ThreadPoolExecutor or asyncio", "qs": [{"q": "Which approach suits heavy CPU computation in CPython?", "o": ["Threads only", "Processes (multiprocessing)", "sleep()", "A single thread"], "a": 1, "x": "Processes avoid the GIL, so work runs on several cores."}, {"q": "Which approach suits many slow network requests?", "o": ["Only pure CPU loops", "Threads or asyncio", "Pickle", "Removing the GIL"], "a": 1, "x": "While one request waits, the others can run."}]}, {"id": "7.2", "s": 7, "t": "Threads, processes, synchronization, queues and worker pools", "items": "Coordinate threads, processes, synchronization primitives, queues, and worker pools", "notes": ["threading.Lock protects shared data. queue.Queue passes items between threads safely.", "concurrent.futures.ThreadPoolExecutor and ProcessPoolExecutor manage worker pools. map() returns results in input order."], "code": "from concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(max_workers=3) as ex:\n    print(list(ex.map(lambda n: n * n, [1, 2, 3])))   # [1, 4, 9]", "qs": [{"q": "What does queue.Queue give you across threads?", "o": ["Shared memory with no locks needed for passing items", "A faster list", "Process isolation", "Automatic retries"], "a": 0, "x": "Queue handles its own locking when passing items between threads."}, {"q": "Which statement about executor.map() is true?", "o": ["Results come back in completion order", "Results come back in input order", "It cannot be used with threads", "It returns a set"], "a": 1, "x": "map() keeps the input order even if tasks finish at different times."}]}, {"id": "7.3", "s": 7, "t": "asyncio tasks, event loops and control", "items": "Build asynchronous workflows with asyncio tasks, event loops, and control mechanisms", "notes": ["async def creates a coroutine. await pauses it until the awaited work is done. asyncio.run starts the event loop.", "asyncio.gather runs awaitables together and returns the results in the order given. task.cancel() stops a task."], "code": "import asyncio\nasync def work(n):\n    await asyncio.sleep(0)\n    return n * 2\nasync def main():\n    print(await asyncio.gather(work(1), work(2)))   # [2, 4]\nasyncio.run(main())", "qs": [{"q": "What does asyncio.run() do?", "o": ["Starts a thread", "Starts the event loop and runs a coroutine to completion", "Compiles the file", "Installs packages"], "a": 1, "x": "asyncio.run creates the loop, runs the coroutine, then closes the loop."}, {"q": "What does await do?", "o": ["Blocks the whole process", "Pauses the coroutine until the awaited result is ready", "Creates a thread", "Deletes a task"], "a": 1, "x": "await lets the event loop run other tasks while it waits."}]}, {"id": "8.1", "s": 8, "t": "WSGI and ASGI runtimes and middleware", "items": "Understand WSGI and ASGI runtimes, asynchronous APIs, and middleware", "notes": ["A WSGI app is a callable app(environ, start_response) that returns an iterable of bytes. WSGI is synchronous.", "ASGI is the async successor. It supports WebSockets and long-lived connections.", "Middleware wraps an app to change requests or responses on the way through."], "code": "def app(environ, start_response):\n    start_response('200 OK', [('Content-Type', 'text/plain')])\n    return [b'hi']\nstatus = []\nbody = app({}, lambda s, h: status.append(s))\nprint(status[0], b''.join(body))   # 200 OK b'hi'", "qs": [{"q": "What does a WSGI app receive and return?", "o": ["Receives (environ, start_response) and returns an iterable of bytes", "Receives a socket and returns a str", "Receives a dict and returns None", "Receives a coroutine and returns JSON"], "a": 0, "x": "That contract is the core of WSGI."}, {"q": "What does ASGI add compared with WSGI?", "o": ["Faster file reads", "Async support, including WebSockets", "Compiled templates", "Automatic database migrations"], "a": 1, "x": "ASGI is built for async code and long-lived connections."}]}, {"id": "8.2", "s": 8, "t": "FastAPI and Pydantic services", "items": "Develop services with FastAPI and Pydantic and evaluate runtime behavior", "notes": ["FastAPI uses type hints to validate request data and to generate API docs.", "Pydantic models validate data when they are created. Invalid data raises ValidationError."], "code": "from pydantic import BaseModel\nclass Item(BaseModel):\n    name: str\n    qty: int\nItem(name='pen', qty='3')   # pydantic v2 converts '3' to 3 in lax mode", "qs": [{"q": "What does a Pydantic model do when it gets invalid data?", "o": ["Silently fixes it", "Raises ValidationError", "Returns None", "Deletes the field"], "a": 1, "x": "Invalid input raises a ValidationError that lists the problems."}, {"q": "What does FastAPI use to validate request data?", "o": ["Regex only", "Python type hints", "Manual if-checks only", "XML schemas"], "a": 1, "x": "Type hints drive validation and documentation in FastAPI."}]}, {"id": "8.3", "s": 8, "t": "OpenTelemetry tracing, logging architecture and request context", "items": "Apply OpenTelemetry tracing, logging architecture, request context, and production diagnostics", "notes": ["OpenTelemetry covers traces, metrics and logs. A trace is a tree of spans for one request. A span is one timed unit of work.", "Put a request ID in the logging context, so every log line can be tied to one request.", "Structured (JSON) logs are easier for tools to search and filter than plain text."], "code": "import json, logging, sys\nclass JsonFmt(logging.Formatter):\n    def format(self, r):\n        return json.dumps({'level': r.levelname, 'msg': r.getMessage()})\nh = logging.StreamHandler(sys.stdout)\nh.setFormatter(JsonFmt())\nlog = logging.getLogger('svc')\nlog.addHandler(h)\nlog.setLevel(logging.INFO)\nlog.info('started')   # {\"level\": \"INFO\", \"msg\": \"started\"}", "qs": [{"q": "What is a span in OpenTelemetry?", "o": ["A timed unit of work that forms part of a trace", "A database index", "A Python package", "A logging level"], "a": 0, "x": "Spans nest to form a trace for one request."}, {"q": "Why use structured JSON logs?", "o": ["They are easier for tools to search and filter", "They take no space", "They replace tracing", "WSGI requires them"], "a": 0, "x": "Fields can be queried directly, unlike free text."}]}];
+// Spread the correct answers across A-D so the position is not a clue (fixed rotation, same every load)
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{
+  const n=q.o.length, r=(parseInt(o.id.replace(".",""),10)+i*3)%n;
+  q.o=q.o.slice(r).concat(q.o.slice(0,r));
+  q.a=(q.a-r+n)%n;
+}));
+const QMAP={};
+OBJ.forEach(o=>o.qs.forEach((q,i)=>{QMAP[o.id+"-"+i]=Object.assign({},q,{id:o.id,sec:o.s})}));
+const QTOTAL=Object.keys(QMAP).length;
+const KEY="pcpp2-trainer-v1";
+let prog=null;
+try{prog=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!prog||typeof prog!=="object")prog={};
+prog.items=prog.items||{};
+prog.qa=prog.qa||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const itemsOf=o=>o.items.split("|");
+const objDone=o=>itemsOf(o).filter((_,i)=>prog.items[o.id+"-"+i]).length;
+const verdict=ok=>ok?"<b>Correct.</b> ":"<b>Not quite.</b> ";
+let cur="1.1";
+let Q=null;
+
+function shuffle(a){
+  a=a.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+
+function updateTop(){
+  let t=0,d=0;
+  OBJ.forEach(o=>{t+=itemsOf(o).length;d+=objDone(o)});
+  const vals=Object.values(prog.qa), right=vals.filter(v=>v.ok).length;
+  $("overallText").textContent="Checklist "+d+"/"+t+" ("+Math.round(100*d/t)+"%)  ·  Questions answered "+vals.length+"/"+QTOTAL+", correct "+right;
+  $("overallBar").style.width=(100*d/t)+"%";
+}
+
+function renderNav(){
+  const q=$("search").value.trim().toLowerCase();
+  let h="";
+  SECTIONS.forEach(s=>{
+    const list=OBJ.filter(o=>o.s===s.n&&(!q||(o.id+" "+o.t).toLowerCase().includes(q)));
+    if(!list.length)return;
+    h+='<div class="sec">Section '+s.n+' · '+s.weight+'% of exam</div>';
+    list.forEach(o=>{
+      const d=objDone(o), t=itemsOf(o).length;
+      h+='<button class="obj'+(o.id===cur?' on':'')+(d===t?' full':'')+'" data-id="'+o.id+'"><span>'+o.id+'  '+esc(o.t)+'</span><small>'+d+'/'+t+'</small></button>';
+    });
+  });
+  $("nav").innerHTML=h;
+}
+
+function qHtml(o,i){
+  const key=o.id+"-"+i, q=o.qs[i], st=prog.qa[key];
+  let h='<div class="qbox" data-q="'+key+'"><div class="qtext">'+esc(q.q)+'</div>';
+  q.o.forEach((x,k)=>{
+    let c="opt";
+    if(st){if(k===q.a)c+=" right";else if(k===st.p)c+=" wrong"}
+    h+='<button class="'+c+'" data-i="'+k+'"'+(st?' disabled':'')+'>'+esc(x)+'</button>';
+  });
+  h+='<div class="expl"'+(st?'':' hidden')+'>'+(st?verdict(st.ok)+esc(q.x):'')+'</div></div>';
+  return h;
+}
+
+function renderLearn(){
+  const o=OBJ.find(x=>x.id===cur), s=SECTIONS.find(x=>x.n===o.s);
+  let h='<div class="crumb">Section '+s.n+' · '+esc(s.title)+' · '+s.weight+'% of exam</div>';
+  h+='<h2>Objective '+o.id+': '+esc(o.t)+'</h2>';
+  h+='<h3>Syllabus checklist</h3><ul class="checks">';
+  itemsOf(o).forEach((t,i)=>{
+    const k=o.id+"-"+i;
+    h+='<li><label><input type="checkbox" data-k="'+k+'"'+(prog.items[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>';
+  });
+  h+='</ul><h3>Key ideas</h3><ul class="notes">'+o.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
+  if(o.code)h+='<h3>Code example</h3><pre>'+esc(o.code)+'</pre>';
+  h+='<h3>Practice</h3>'+o.qs.map((q,i)=>qHtml(o,i)).join('');
+  $("learnView").innerHTML=h;
+}
+
+function renderSetup(){
+  $("qSetup").innerHTML='<h2>Practice quiz</h2>'+
+  '<p class="muted">Random questions from the syllabus. Each answer is checked right away. Quiz scores are not saved.</p>'+
+  '<div class="row"><label>Section<select id="qSec"><option value="0">All sections</option>'+
+  SECTIONS.map(s=>'<option value="'+s.n+'">'+s.n+'. '+esc(s.title)+'</option>').join('')+
+  '</select></label><label>Questions<select id="qCount"><option value="10">10</option><option value="20" selected>20</option><option value="999">All</option></select></label>'+
+  '<button id="qStart" class="primary">Start</button></div>';
+}
+
+function startQuiz(){
+  const sec=+$("qSec").value, n=+$("qCount").value;
+  const keys=Object.keys(QMAP).filter(k=>!sec||QMAP[k].sec===sec);
+  Q={list:shuffle(keys).slice(0,n),i:0,score:0,miss:[]};
+  showQ();
+}
+
+function showQ(){
+  const r=$("qRun");
+  if(Q.i>=Q.list.length){
+    r.innerHTML='<div class="result"><h3>Score: '+Q.score+' / '+Q.list.length+' ('+Math.round(100*Q.score/Q.list.length)+'%)</h3>'+
+      (Q.miss.length
+        ?'<h4>Missed questions</h4>'+Q.miss.map(k=>{const q=QMAP[k];return '<div class="qbox"><div class="qtext">'+esc(q.q)+'</div><div class="expl"><b>Answer:</b> '+esc(q.o[q.a])+'<br>'+esc(q.x)+'</div></div>'}).join('')
+        :'<p>No misses.</p>')+'</div>';
+    return;
+  }
+  const q=QMAP[Q.list[Q.i]];
+  let h='<div class="qprog">Question '+(Q.i+1)+' of '+Q.list.length+' · Section '+q.sec+' · Objective '+q.id+'</div>';
+  h+='<div class="qbox"><div class="qtext">'+esc(q.q)+'</div>';
+  shuffle(q.o.map((_,k)=>k)).forEach(k=>{h+='<button class="opt" data-i="'+k+'">'+esc(q.o[k])+'</button>'});
+  h+='<div class="expl" hidden></div></div>';
+  r.innerHTML=h;
+}
+
+function show(v){
+  $("learnView").hidden=v!=="learn";
+  $("quizView").hidden=v!=="quiz";
+  $("tabLearn").classList.toggle("active",v==="learn");
+  $("tabQuiz").classList.toggle("active",v==="quiz");
+  $("codeView").hidden=v!=="code";
+  $("tabCode").classList.toggle("active",v==="code");
+}
+
+$("nav").onclick=e=>{
+  const b=e.target.closest(".obj");
+  if(!b)return;
+  cur=b.dataset.id;
+  renderNav(); renderLearn(); show("learn");
+  window.scrollTo(0,0);
+};
+
+$("learnView").onclick=e=>{
+  const cb=e.target.closest('input[type="checkbox"]');
+  if(cb){
+    prog.items[cb.dataset.k]=cb.checked;
+    save(); renderNav(); updateTop();
+    return;
+  }
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled)return;
+  const box=b.closest(".qbox"), key=box.dataset.q, q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  prog.qa[key]={p:pick,ok:ok};
+  save();
+  box.querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=box.querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  updateTop();
+};
+
+$("quizView").onclick=e=>{
+  if(e.target.closest("#qStart")){startQuiz();return}
+  if(e.target.closest("#qNext")){Q.i++;showQ();return}
+  const b=e.target.closest(".opt");
+  if(!b||b.disabled||!Q)return;
+  const key=Q.list[Q.i], q=QMAP[key], pick=+b.dataset.i, ok=pick===q.a;
+  if(ok)Q.score++;else Q.miss.push(key);
+  $("qRun").querySelectorAll(".opt").forEach(el=>{
+    el.disabled=true;
+    const k=+el.dataset.i;
+    if(k===q.a)el.classList.add("right");
+    else if(k===pick)el.classList.add("wrong");
+  });
+  const ex=$("qRun").querySelector(".expl");
+  ex.hidden=false;
+  ex.innerHTML=verdict(ok)+esc(q.x);
+  ex.insertAdjacentHTML("afterend",'<button id="qNext" class="primary">'+(Q.i+1<Q.list.length?'Next':'See score')+'</button>');
+};
+
+/*CH_START*/
+const CHALLENGES=[{"id": "C1", "obj": "1.2", "sec": 1, "t": "Parse a pinned requirement", "task": "Define parse_req(s) that splits 'name==version' using str.partition('==') and returns (name, version). Call parse_req('requests==2.31.0'). Print the name, then the version, on separate lines.", "hint": "partition returns three parts: before, separator, after.", "expected": "requests\n2.31.0"}, {"id": "C2", "obj": "2.1", "sec": 2, "t": "Format an exception", "task": "Inside try, compute 1 / 0. In except ZeroDivisionError as e, print the result of ''.join(traceback.format_exception_only(type(e), e)).strip(). Use the traceback module.", "hint": "format_exception_only returns a list of lines.", "expected": "ZeroDivisionError: division by zero"}, {"id": "C3", "obj": "2.2", "sec": 2, "t": "Find the caller name from the frame", "task": "Define who() that returns inspect.currentframe().f_back.f_code.co_name. Define caller() that returns who(). Print caller().", "hint": "f_back is the frame that called who().", "expected": "caller"}, {"id": "C4", "obj": "3.1", "sec": 3, "t": "Custom __format__ and __bytes__", "task": "Define class Money with __init__(self, cents), __format__(self, spec) returning '$' followed by cents / 100 formatted with spec, using .2f when spec is empty, and __bytes__ returning str(cents) encoded as bytes. Create Money(1234). Print f'{m}' and bytes(m) on one line, separated by a space.", "hint": "Inside __format__, use spec or '.2f' as the format spec.", "expected": "$12.34 b'1234'"}, {"id": "C5", "obj": "3.2", "sec": 3, "t": "__slots__ blocks new attributes", "task": "Define class P with __slots__ = ('x', 'y') and __init__(self, x, y). Create p = P(1, 2). Try to set p.z = 3; if AttributeError is raised, print no z. Then print P.__slots__.", "hint": "P.__slots__ prints the tuple as written.", "expected": "no z\n('x', 'y')"}, {"id": "C6", "obj": "4.1", "sec": 4, "t": "Runtime protocol check", "task": "Define runtime_checkable Protocol Closable with a close method. Define class F with close(). Print isinstance(F(), Closable), then isinstance(object(), Closable).", "hint": "The second check should be False because object() has no close().", "expected": "True\nFalse"}, {"id": "C7", "obj": "4.3", "sec": 4, "t": "Subclass registry", "task": "Define Plugin with class attribute registry = {} and __init_subclass__ that stores cls under cls.__name__ in Plugin.registry. Define Csv(Plugin) and Json(Plugin). Print sorted(Plugin.registry). Then print Plugin.registry['Csv'].__name__.", "hint": "__init_subclass__ runs when each subclass is defined.", "expected": "['Csv', 'Json']\nCsv"}, {"id": "C8", "obj": "5.1", "sec": 5, "t": "Delegating generators", "task": "Define inner() yielding 1 and 2. Define outer() yielding 0, then yield from inner(), then yielding 3. Print list(outer()).", "hint": "yield from passes each inner value straight through.", "expected": "[0, 1, 2, 3]"}, {"id": "C9", "obj": "5.3", "sec": 5, "t": "Memoized Fibonacci", "task": "Decorate fib(n) with functools.lru_cache(maxsize=None). fib(n) returns n when n < 2, otherwise fib(n-1) + fib(n-2). Print fib(30), then fib.cache_info().misses.", "hint": "Each distinct argument is computed once, so misses equals the number of distinct inputs.", "expected": "832040\n31"}, {"id": "C10", "obj": "6.2", "sec": 6, "t": "Constant-time comparison", "task": "Print hmac.compare_digest('abc', 'abc'), then hmac.compare_digest('abc', 'abd'). Use the hmac module.", "hint": "The first is True, the second is False.", "expected": "True\nFalse"}, {"id": "C11", "obj": "6.1", "sec": 6, "t": "Parameterized query", "task": "Use sqlite3 in memory. Create table u(name TEXT). Insert the value 'x' with a ? placeholder. Set bad = \"x' OR '1'='1\". Run SELECT * FROM u WHERE name = ? with bad as the parameter and print fetchall(). Then print the count of rows in u.", "hint": "The parameter is treated as one value, so nothing matches bad.", "expected": "[]\n1"}, {"id": "C12", "obj": "7.2", "sec": 7, "t": "Thread pool results in order", "task": "Use ThreadPoolExecutor(max_workers=3) as a context manager. Run ex.map on the lambda n: n * n over [1, 2, 3]. Print the list of results.", "hint": "map keeps input order.", "expected": "[1, 4, 9]"}, {"id": "C13", "obj": "7.3", "sec": 7, "t": "Gather coroutines", "task": "Define async work(n) that awaits asyncio.sleep(0) and returns n * 2. Define async main() that prints await asyncio.gather(work(1), work(2)). Run it with asyncio.run(main()).", "hint": "gather returns results in the order you pass the coroutines.", "expected": "[2, 4]"}, {"id": "C14", "obj": "8.1", "sec": 8, "t": "Call a WSGI app by hand", "task": "Define app(environ, start_response) that calls start_response('200 OK', [('Content-Type', 'text/plain')]) and returns [b'hi']. Call it with an empty dict and a start_response that appends the status to a list named status. Print status[0], then b''.join(body) where body is the return value.", "hint": "The app returns an iterable, so join it into bytes.", "expected": "200 OK\nb'hi'"}, {"id": "C15", "obj": "8.3", "sec": 8, "t": "JSON log line", "task": "Create a logger named svc at level INFO with a StreamHandler to sys.stdout. Its formatter (a Formatter subclass) must return json.dumps of a dict with keys level (the level name) and msg (getMessage()). Log info 'started'. Output one line only.", "hint": "json.dumps uses double quotes in its output.", "expected": "{\"level\": \"INFO\", \"msg\": \"started\"}"}];
+/*CH_END*/
+const norm=s=>String(s).replace(/\r\n?/g,"\n").split("\n").map(l=>l.replace(/\s+$/,"")).join("\n").replace(/^\n+|\n+$/g,"");
+
+function renderCode(){
+  let h='<h2>Coding lab</h2>'+
+  '<p class="muted">Write the code on your own machine and run it. Paste the output here. The check compares the output only, not your code. Trailing spaces and blank lines at the ends are ignored. Python 3.11+ is assumed.</p>';
+  let sec=0;
+  CHALLENGES.forEach(c=>{
+    if(c.sec!==sec){
+      sec=c.sec;
+      h+='<h3>Section '+sec+': '+esc(SECTIONS.find(s=>s.n===sec).title)+'</h3>';
+    }
+    const st=prog.code&&prog.code[c.id];
+    h+='<div class="qbox" data-c="'+c.id+'"><div class="qtext">'+esc(c.id)+'  ·  Objective '+esc(c.obj)+(st&&st.ok?'<span class="tag">passed</span>':'')+'</div>'+
+    '<div>'+esc(c.task)+'</div>'+
+    (c.hint?'<div class="muted">Hint: '+esc(c.hint)+'</div>':'')+
+    '<textarea class="out" rows="6" placeholder="Paste your output here"></textarea>'+
+    '<div class="row2"><button class="primary chk">Check output</button><button class="ghost reveal" hidden>Show expected output</button></div>'+
+    '<div class="res"></div></div>';
+  });
+  $("codeView").innerHTML=h;
+}
+
+$("codeView").onclick=e=>{
+  const box=e.target.closest(".qbox");
+  if(!box)return;
+  const c=CHALLENGES.find(x=>x.id===box.dataset.c);
+  if(e.target.closest(".reveal")){
+    box.querySelector(".res").innerHTML='<b>Expected output:</b><pre>'+esc(c.expected)+'</pre>';
+    return;
+  }
+  if(!e.target.closest(".chk"))return;
+  const mine=norm(box.querySelector(".out").value), want=norm(c.expected);
+  const ok=mine===want;
+  prog.code=prog.code||{};
+  prog.code[c.id]={ok:ok||!!(prog.code[c.id]&&prog.code[c.id].ok)};
+  save();
+  let msg;
+  if(ok){
+    msg='<b>Correct.</b> Your output matches the expected output.';
+  }else{
+    const a=mine.split("\n"), b=want.split("\n");
+    let i=0;
+    while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+    const exp=b[i]===undefined?"(no more lines)":b[i];
+    const got=a[i]===undefined?"(no more lines)":a[i];
+    msg='<b>Not matching.</b> First difference is at line '+(i+1)+'.<br>Expected: <code>'+esc(exp)+'</code><br>Yours: <code>'+esc(got)+'</code>';
+    box.querySelector(".reveal").hidden=false;
+  }
+  box.querySelector(".res").innerHTML=msg;
+  if(ok&&!box.querySelector(".tag")){
+    box.querySelector(".qtext").insertAdjacentHTML("beforeend",'<span class="tag">passed</span>');
+  }
+};
+
+$("tabCode").onclick=()=>show("code");
+$("search").oninput=renderNav;
+$("tabLearn").onclick=()=>show("learn");
+$("tabQuiz").onclick=()=>show("quiz");
+$("tabReset").onclick=()=>{
+  if(confirm("Clear all checkboxes and question answers?")){
+    prog={items:{},qa:{},code:{}};
+    save(); renderNav(); renderLearn(); updateTop();
+  }
+};
+
+renderSetup();
+renderCode();
+renderNav();
+renderLearn();
+updateTop();
+show("learn");
+</script>
+</body>
+</html>
